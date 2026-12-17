@@ -118,4 +118,10 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 		if not tc:IsType(TYPE_LINK) then
 			local e2=Effect.CreateEffect(c)
 			e2:SetType(EFFECT_TYPE_SINGLE)
-			e2:SetCode(EFFECT_SET
+			e2:SetCode(EFFECT_SET_DEFENSE_FINAL)
+			e2:SetValue(def)
+			e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
+			tc:RegisterEffect(e2)
+		end
+		tc=g:GetNext()
+	end
