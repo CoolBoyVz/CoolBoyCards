@@ -3,8 +3,8 @@ local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	--Fusion Materials: 1 "Despia" monster + 1 monster that was Special Summoned from the Extra Deck
-	Fusion.AddProcMix(c,true,true,aux.FilterBoolFunctionEx(Card.IsSetCard,0x164),s.matfilter)
-	--During the Main Phase (Quick Effect): Monsters on the field (except Level 8+ Fusion Monsters) cannot attack and have their effects negated until the End Phase
+	Fusion.AddProcMix(c,true,true,s.matfilter1,s.matfilter2)
+	--During the Main Phase (Quick Effect): Monsters on the field, except Level 8 or higher Fusion Monsters, cannot attack and have their effects negated until the End Phase
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCategory(CATEGORY_DISABLE)
@@ -17,7 +17,7 @@ function s.initial_effect(c)
 	e1:SetTarget(s.distg)
 	e1:SetOperation(s.disop)
 	c:RegisterEffect(e1)
-	--During the Battle Phase (Quick Effect): Match ATK/DEF of all your monsters to your highest-ATK Fusion Monster until the End Phase
+	--During the Battle Phase (Quick Effect): Change the ATK/DEF of all your monsters to the ATK/DEF of your highest-ATK Fusion Monster until the End Phase
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,1))
 	e2:SetCategory(CATEGORY_ATKCHANGE+CATEGORY_DEFCHANGE)
@@ -33,8 +33,11 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 end
 s.listed_series={0x164}
-function s.matfilter(c,fc,sumtype,tp)
-	return c:IsSummonLocation(LOCATION_EXTRA) and c:IsLocation(LOCATION_MZONE)
+function s.matfilter1(c,fc,sumtype,tp)
+	return c:IsSetCard(0x164,fc,sumtype,tp)
+end
+function s.matfilter2(c,fc,sumtype,tp)
+	return c:IsLocation(LOCATION_MZONE) and c:IsSummonLocation(LOCATION_EXTRA)
 end
 function s.discon(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.IsMainPhase()
@@ -120,3 +123,4 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 		tc=g:GetNext()
 	end
 end
+-- End of c39843730.lua
