@@ -125,3 +125,4 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 		end
 		tc=g:GetNext()
 	end
+end
