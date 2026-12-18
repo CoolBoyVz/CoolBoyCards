@@ -1,5 +1,7 @@
 --Ecclesia the Branded Dragon
 local s,id=GetID()
+local BRANDED_SET=SET_BRANDED or 0x160 --Replace with 0x160 directly if your custom Branded S/Ts use 0x160
+
 function s.initial_effect(c)
 	--Fusion Summon
 	c:EnableReviveLimit()
@@ -11,6 +13,14 @@ function s.initial_effect(c)
 	e0:SetCode(EFFECT_MATERIAL_CHECK)
 	e0:SetValue(s.valcheck)
 	c:RegisterEffect(e0)
+	local e0b=Effect.CreateEffect(c)
+	e0b:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
+	e0b:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+	e0b:SetCode(EVENT_SPSUMMON_SUCCESS)
+	e0b:SetCondition(s.regcon)
+	e0b:SetOperation(s.regop)
+	e0b:SetLabelObject(e0)
+	c:RegisterEffect(e0b)
 	--Gains 1500 ATK if Fusion Summoned using "Incredible Ecclesia, the Virtuous"
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -25,7 +35,7 @@ function s.initial_effect(c)
 	e2:SetCode(EFFECT_CANNOT_BE_EFFECT_TARGET)
 	e2:SetValue(aux.tgoval)
 	c:RegisterEffect(e2)
-	--Inflict damage equal to the destroyed monster's original ATK in the GY
+	--Inflict damage equal to destroyed monster's original ATK in the GY
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,1))
 	e3:SetCategory(CATEGORY_DAMAGE)
@@ -36,7 +46,7 @@ function s.initial_effect(c)
 	e3:SetTarget(s.damtg)
 	e3:SetOperation(s.damop)
 	c:RegisterEffect(e3)
-	--Add 1 "Branded" Spell/Trap from Deck to hand if sent to GY or banished by card effect
+	--Add 1 "Branded" Spell/Trap from Deck to hand if sent to GY or banished by a card effect
 	local e4=Effect.CreateEffect(c)
 	e4:SetDescription(aux.Stringid(id,2))
 	e4:SetCategory(CATEGORY_TOHAND|CATEGORY_SEARCH)
@@ -53,21 +63,38 @@ function s.initial_effect(c)
 	c:RegisterEffect(e5)
 end
 s.listed_names={68468459,55273560} --Fallen of Albaz, Incredible Ecclesia, the Virtuous
-s.listed_series={0x15d} --0x15d = SET_BRANDED
+s.listed_series={BRANDED_SET}
 s.material={68468459,55273560}
 
 --Material filter: "Incredible Ecclesia, the Virtuous" or 1 monster Special Summoned from the Extra Deck
 function s.matfilter(c,fc,sumtype,tp)
-	return c:IsSummonCode(fc,sumtype,tp,55273560)
-		or (c:IsLocation(LOCATION_MZONE) and c:IsSummonLocation(LOCATION_EXTRA))
+	if c:IsLocation(LOCATION_MZONE) and c:IsSummonLocation(LOCATION_EXTRA) then
+		return true
+	end
+	if fc then
+		return c:IsSummonCode(fc,sumtype or SUMMON_TYPE_FUSION,tp,55273560)
+	end
+	return c:IsCode(55273560)
 end
 
 --Material check for bonus ATK and targeting protection
+function s.ecclfilter(c,fc,tp)
+	return c:IsSummonCode(fc,SUMMON_TYPE_FUSION,tp,55273560)
+end
 function s.valcheck(e,c)
 	local g=c:GetMaterial()
-	if g:IsExists(Card.IsSummonCode,1,nil,c,SUMMON_TYPE_FUSION,c:GetControler(),55273560) then
-		c:RegisterFlagEffect(id,RESET_EVENT|(RESETS_STANDARD&~RESET_TOFIELD),EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,0))
+	if g and g:IsExists(s.ecclfilter,1,nil,c,c:GetControler()) then
+		e:SetLabel(1)
+	else
+		e:SetLabel(0)
 	end
+end
+function s.regcon(e,tp,eg,ep,ev,re,r,rp)
+	return e:GetHandler():IsSummonType(SUMMON_TYPE_FUSION) and e:GetLabelObject():GetLabel()==1
+end
+function s.regop(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	c:RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,0))
 end
 function s.matcon(e)
 	local c=e:GetHandler()
@@ -78,6 +105,7 @@ end
 function s.damtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
 	local bc=e:GetHandler():GetBattleTarget()
+	if not bc then return end
 	local dam=bc:GetTextAttack()
 	if dam<0 then dam=0 end
 	Duel.SetTargetCard(bc)
@@ -100,7 +128,7 @@ function s.thcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsReason(REASON_EFFECT)
 end
 function s.thfilter(c)
-	return c:IsSetCard(0x15d) and c:IsType(TYPE_SPELL|TYPE_TRAP) and c:IsAbleToHand()
+	return c:IsSetCard(BRANDED_SET) and c:IsType(TYPE_SPELL|TYPE_TRAP) and c:IsAbleToHand()
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil) end
