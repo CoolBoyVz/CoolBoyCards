@@ -1,77 +1,57 @@
 --Beetrooper Covert Squad
 local s,id=GetID()
 local BEETROOPER_SET=SET_BEETROOPER or 0x172
-local TOKEN_BEETROOPER=64213018
+local TOKEN_BEETROOPER=39843748 --Replace with your actual "Beetrooper Token" ID in the .cdb
 
 function s.initial_effect(c)
-	--Can be used as Link Material from the hand for a "Beetrooper" Link Monster
+	--Can be used from hand as Link Material for a "Beetrooper" Link Monster
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD)
+	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET|EFFECT_FLAG_IGNORE_IMMUNE)
 	e1:SetCode(EFFECT_EXTRA_MATERIAL)
-	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET|EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_SET_AVAILABLE)
 	e1:SetRange(LOCATION_HAND)
 	e1:SetTargetRange(1,0)
-	e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_DUEL)
+	e1:SetCountLimit(1,id)
 	e1:SetOperation(s.extracon)
 	e1:SetValue(s.extraval)
 	c:RegisterEffect(e1)
-	--When used as Fusion Material for an Insect monster, can also use 1 "Beetrooper" monster from Deck
-	local e2=Effect.CreateEffect(c)
-	e2:SetType(EFFECT_TYPE_FIELD)
-	e2:SetCode(EFFECT_EXTRA_FUSION_MATERIAL)
-	e2:SetRange(LOCATION_DECK)
-	e2:SetTargetRange(LOCATION_DECK,0)
-	e2:SetCountLimit(1,{id,1},EFFECT_COUNT_CODE_DUEL)
-	e2:SetCondition(s.fcon)
-	e2:SetTarget(s.ftg)
-	e2:SetOperation(s.fop)
-	e2:SetValue(s.fval)
-	c:RegisterEffect(e2)
 	--If banished: Special Summon 1 "Beetrooper Token" (Insect/EARTH/Level 3/ATK 1000/DEF 1000)
-	local e3=Effect.CreateEffect(c)
-	e3:SetDescription(aux.Stringid(id,0))
-	e3:SetCategory(CATEGORY_SPECIAL_SUMMON|CATEGORY_TOKEN)
-	e3:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_O)
-	e3:SetProperty(EFFECT_FLAG_DELAY)
-	e3:SetCode(EVENT_REMOVE)
-	e3:SetCountLimit(1,{id,2},EFFECT_COUNT_CODE_DUEL)
-	e3:SetTarget(s.tktg)
-	e3:SetOperation(s.tkop)
-	c:RegisterEffect(e3)
+	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(id,0))
+	e2:SetCategory(CATEGORY_SPECIAL_SUMMON|CATEGORY_TOKEN)
+	e2:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_O)
+	e2:SetProperty(EFFECT_FLAG_DELAY)
+	e2:SetCode(EVENT_REMOVE)
+	e2:SetCountLimit(1,id)
+	e2:SetTarget(s.tktg)
+	e2:SetOperation(s.tkop)
+	c:RegisterEffect(e2)
 end
 s.listed_series={BEETROOPER_SET}
+s.listed_names={TOKEN_BEETROOPER}
 
---Effect 1: Hand Link Material for a "Beetrooper" Link Monster
-function s.extracon(c,e,tp,sg,mg,lc,og,chk)
-	return (sg+mg):Filter(Card.IsLocation,nil,LOCATION_HAND):IsExists(Card.IsCode,1,nil,id)
-end
+--Effect 1: Extra Link Material from hand (shares OPT ID `id` with Effect 2)
+local flag=false
 function s.extraval(chk,summon_type,e,...)
 	if chk==0 then
 		local tp,sc=...
-		if summon_type~=SUMMON_TYPE_LINK or not sc:IsSetCard(BEETROOPER_SET) then
+		if summon_type~=SUMMON_TYPE_LINK or not sc:IsSetCard(BEETROOPER_SET) or Duel.GetFlagEffect(tp,id)>0 then
 			return Group.CreateGroup()
 		else
+			flag=true
 			return Group.FromCards(e:GetHandler())
 		end
+	elseif chk==2 then
+		flag=false
 	end
 end
-
---Effect 2: Deck Fusion Material when Fusion Summoning an Insect monster using this card
-function s.fcon(e)
-	return Duel.GetFlagEffect(e:GetHandlerPlayer(),id+1)==0
-end
-function s.ftg(e,c)
-	return c:IsSetCard(BEETROOPER_SET) and c:IsType(TYPE_MONSTER)
-end
-function s.fop(e,tp,eg,ep,ev,re,r,rp)
-	Duel.RegisterFlagEffect(tp,id+1,0,0,1)
-end
-function s.fval(e,c)
-	if not c then return false end
-	return c:IsRace(RACE_INSECT) and c:IsType(TYPE_FUSION)
+function s.extracon(c,e,tp,sg,mg,lc,og,chk)
+	if not lc:IsSetCard(BEETROOPER_SET) then return false end
+	local ct=mg:FilterCount(Card.IsLocation,nil,LOCATION_MZONE)
+	return ct>0 and (sg+mg):FilterCount(Card.IsLocation,nil,LOCATION_HAND)<2
 end
 
---Effect 3: Special Summon 1 "Beetrooper Token" when banished
+--Effect 2: Special Summon 1 "Beetrooper Token"
 function s.tktg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 		and Duel.IsPlayerCanSpecialSummonMonster(tp,TOKEN_BEETROOPER,BEETROOPER_SET,TYPES_TOKEN,1000,1000,3,RACE_INSECT,ATTRIBUTE_EARTH) end
@@ -79,8 +59,8 @@ function s.tktg(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,0)
 end
 function s.tkop(e,tp,eg,ep,ev,re,r,rp)
-	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0
-		or not Duel.IsPlayerCanSpecialSummonMonster(tp,TOKEN_BEETROOPER,BEETROOPER_SET,TYPES_TOKEN,1000,1000,3,RACE_INSECT,ATTRIBUTE_EARTH) then return end
+	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+	if not Duel.IsPlayerCanSpecialSummonMonster(tp,TOKEN_BEETROOPER,BEETROOPER_SET,TYPES_TOKEN,1000,1000,3,RACE_INSECT,ATTRIBUTE_EARTH) then return end
 	local token=Duel.CreateToken(tp,TOKEN_BEETROOPER)
 	Duel.SpecialSummon(token,0,tp,tp,false,false,POS_FACEUP)
 end
