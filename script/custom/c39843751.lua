@@ -67,7 +67,7 @@ function s.ffilter(c,fc,sumtype,tp,sub,mg,sg)
 		and (not sg or not sg:IsExists(s.fusnamesame,1,c,c,fc,sumtype,tp))
 end
 function s.fusnamesame(c,oc,fc,sumtype,tp)
-	return c:IsFusionCode(oc:GetCode())
+	return c:GetCode()==oc:GetCode()
 end
 
 --Contact Fusion helpers
