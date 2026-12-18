@@ -16,7 +16,6 @@ function s.initial_effect(c)
 	e1:SetRange(LOCATION_SZONE)
 	e1:SetTargetRange(LOCATION_HAND,0)
 	e1:SetCondition(s.ntcon)
-	e1:SetTarget(s.nttg)
 	c:RegisterEffect(e1)
 	--Shuffle 1 Insect from GY; add or Special Summon 1 "Beetrooper" (±4 Levels), then burn
 	local e2=Effect.CreateEffect(c)
@@ -35,10 +34,8 @@ s.listed_series={BEETROOPER_SET}
 --Effect 1: Normal Summon Level 5 or higher Insect monsters without Tributing
 function s.ntcon(e,c,minc)
 	if c==nil then return true end
-	return minc==0 and Duel.GetLocationCount(c:GetControler(),LOCATION_MZONE)>0
-end
-function s.nttg(e,c)
-	return c:IsLevelAbove(5) and c:IsRace(RACE_INSECT)
+	return minc==0 and c:IsLevelAbove(5) and c:IsRace(RACE_INSECT)
+		and Duel.GetLocationCount(c:GetControler(),LOCATION_MZONE)>0
 end
 
 --Effect 2: Cost - shuffle 1 Insect monster from GY into Deck
