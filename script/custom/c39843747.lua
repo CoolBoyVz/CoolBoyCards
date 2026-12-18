@@ -11,7 +11,6 @@ function s.initial_effect(c)
 	e1:SetCode(EFFECT_EXTRA_MATERIAL)
 	e1:SetRange(LOCATION_HAND)
 	e1:SetTargetRange(1,0)
-	e1:SetCountLimit(1,id)
 	e1:SetOperation(s.extracon)
 	e1:SetValue(s.extraval)
 	c:RegisterEffect(e1)
@@ -23,6 +22,7 @@ function s.initial_effect(c)
 	e2:SetProperty(EFFECT_FLAG_DELAY)
 	e2:SetCode(EVENT_REMOVE)
 	e2:SetCountLimit(1,id)
+	e2:SetCondition(s.tkcon)
 	e2:SetTarget(s.tktg)
 	e2:SetOperation(s.tkop)
 	c:RegisterEffect(e2)
@@ -30,28 +30,32 @@ end
 s.listed_series={BEETROOPER_SET}
 s.listed_names={TOKEN_BEETROOPER}
 
---Effect 1: Extra Link Material from hand (shares OPT ID `id` with Effect 2)
-local flag=false
+--Effect 1: Extra Link Material from hand (standard EDOPro "Code Talker" / "Micro Coder" pattern)
+function s.extracon(c,e,tp,sg,mg,lc,og,chk)
+	return lc:IsSetCard(BEETROOPER_SET) and (sg+mg):IsExists(Card.IsLocation,1,nil,LOCATION_MZONE)
+end
 function s.extraval(chk,summon_type,e,...)
+	local c=e:GetHandler()
 	if chk==0 then
 		local tp,sc=...
 		if summon_type~=SUMMON_TYPE_LINK or not sc:IsSetCard(BEETROOPER_SET) or Duel.GetFlagEffect(tp,id)>0 then
 			return Group.CreateGroup()
 		else
-			flag=true
-			return Group.FromCards(e:GetHandler())
+			return Group.FromCards(c)
 		end
-	elseif chk==2 then
-		flag=false
+	elseif chk==1 then
+		local sg,sc,tp=...
+		if summon_type&SUMMON_TYPE_LINK==SUMMON_TYPE_LINK and #sg>0 then
+			Duel.Hint(HINT_CARD,tp,id)
+			Duel.RegisterFlagEffect(tp,id,RESET_PHASE|PHASE_END,0,1)
+		end
 	end
 end
-function s.extracon(c,e,tp,sg,mg,lc,og,chk)
-	if not lc:IsSetCard(BEETROOPER_SET) then return false end
-	local ct=mg:FilterCount(Card.IsLocation,nil,LOCATION_MZONE)
-	return ct>0 and (sg+mg):FilterCount(Card.IsLocation,nil,LOCATION_HAND)<2
-end
 
---Effect 2: Special Summon 1 "Beetrooper Token"
+--Effect 2: Special Summon 1 "Beetrooper Token" (shares OPT with Effect 1)
+function s.tkcon(e,tp,eg,ep,ev,re,r,rp)
+	return Duel.GetFlagEffect(tp,id)==0
+end
 function s.tktg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 		and Duel.IsPlayerCanSpecialSummonMonster(tp,TOKEN_BEETROOPER,BEETROOPER_SET,TYPES_TOKEN,1000,1000,3,RACE_INSECT,ATTRIBUTE_EARTH) end
@@ -61,6 +65,7 @@ end
 function s.tkop(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 	if not Duel.IsPlayerCanSpecialSummonMonster(tp,TOKEN_BEETROOPER,BEETROOPER_SET,TYPES_TOKEN,1000,1000,3,RACE_INSECT,ATTRIBUTE_EARTH) then return end
+	Duel.RegisterFlagEffect(tp,id,RESET_PHASE|PHASE_END,0,1)
 	local token=Duel.CreateToken(tp,TOKEN_BEETROOPER)
 	Duel.SpecialSummon(token,0,tp,tp,false,false,POS_FACEUP)
 end
