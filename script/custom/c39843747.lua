@@ -1,7 +1,7 @@
 --Beetrooper Covert Squad
 local s,id=GetID()
 local BEETROOPER_SET=SET_BEETROOPER or 0x172
-local TOKEN_BEETROOPER=39843748 --Change this if you use a different Token ID in your .cdb
+local TOKEN_BEETROOPER=64213018
 
 function s.initial_effect(c)
 	--Can be used as Link Material from the hand for a "Beetrooper" Link Monster
