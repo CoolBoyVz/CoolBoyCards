@@ -1,7 +1,7 @@
 --Beetrooper Covert Squad
 local s,id=GetID()
 local BEETROOPER_SET=SET_BEETROOPER or 0x172
-local TOKEN_BEETROOPER=39843748 --Replace with your actual "Beetrooper Token" ID in the .cdb
+local TOKEN_BEETROOPER=64213018
 
 function s.initial_effect(c)
 	--Can be used from hand as Link Material for a "Beetrooper" Link Monster
@@ -30,7 +30,7 @@ end
 s.listed_series={BEETROOPER_SET}
 s.listed_names={TOKEN_BEETROOPER}
 
---Effect 1: Extra Link Material from hand (standard EDOPro "Code Talker" / "Micro Coder" pattern)
+--Effect 1: Extra Link Material from hand
 function s.extracon(c,e,tp,sg,mg,lc,og,chk)
 	return lc:IsSetCard(BEETROOPER_SET) and (sg+mg):IsExists(Card.IsLocation,1,nil,LOCATION_MZONE)
 end
