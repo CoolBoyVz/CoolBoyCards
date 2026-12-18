@@ -8,7 +8,7 @@ function s.initial_effect(c)
 	elseif aux.AddFusionProcMixRep then
 		aux.AddFusionProcMixRep(c,true,true,s.ffilter,1,99,68468459)
 	end
-	--Negate Special Summon and destroy by sending 1 Albaz Fusion from Extra Deck to GY
+	--Effect 1a: Negate inherent Special Summon and destroy
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCategory(CATEGORY_DISABLE_SUMMON|CATEGORY_DESTROY)
@@ -21,6 +21,20 @@ function s.initial_effect(c)
 	e1:SetTarget(s.distg)
 	e1:SetOperation(s.disop)
 	c:RegisterEffect(e1)
+	--Effect 1b: Negate activation of a card or effect that includes a Special Summon and destroy
+	local e1b=Effect.CreateEffect(c)
+	e1b:SetDescription(aux.Stringid(id,0))
+	e1b:SetCategory(CATEGORY_NEGATE|CATEGORY_DESTROY)
+	e1b:SetType(EFFECT_TYPE_QUICK_O)
+	e1b:SetProperty(EFFECT_FLAG_DAMAGE_STEP|EFFECT_FLAG_DAMAGE_CAL)
+	e1b:SetCode(EVENT_CHAINING)
+	e1b:SetRange(LOCATION_MZONE)
+	e1b:SetCountLimit(1,id)
+	e1b:SetCondition(s.negcon)
+	e1b:SetCost(s.discost)
+	e1b:SetTarget(s.negtg)
+	e1b:SetOperation(s.negop)
+	c:RegisterEffect(e1b)
 	--Register being sent to the GY this turn
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
@@ -48,10 +62,23 @@ function s.ffilter(c,fc,sumtype,tp)
 	return c:IsType(TYPE_FUSION)
 end
 
---Effect 1: Negate opponent's Special Summon
+--Effect 1a: Inherent Special Summon negate
 function s.discon(e,tp,eg,ep,ev,re,r,rp)
 	return ep~=tp and Duel.GetCurrentChain(true)==0
 end
+
+--Effect 1b: Card/effect activation that includes a Special Summon negate
+function s.negcon(e,tp,eg,ep,ev,re,r,rp)
+	if ep==tp or e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED) or not Duel.IsChainNegatable(ev) then
+		return false
+	end
+	if re:IsHasCategory(CATEGORY_SPECIAL_SUMMON) or re:IsHasCategory(CATEGORY_FUSION_SUMMON) then
+		return true
+	end
+	local ex,tg,tc=Duel.GetOperationInfo(ev,CATEGORY_SPECIAL_SUMMON)
+	return ex and ((tg and #tg>0) or (tc and tc>0))
+end
+
 function s.lists_albaz_mat(c)
 	if Card.ListsCodeAsMaterial then
 		return c:ListsCodeAsMaterial(68468459)
@@ -78,6 +105,18 @@ function s.disop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.NegateSummon(eg)
 	Duel.Destroy(eg,REASON_EFFECT)
 end
+function s.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
+	if re:GetHandler():IsDestructable() and re:GetHandler():IsRelateToEffect(re) then
+		Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,1,0,0)
+	end
+end
+function s.negop(e,tp,eg,ep,ev,re,r,rp)
+	if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) then
+		Duel.Destroy(eg,REASON_EFFECT)
+	end
+end
 
 --Effect 2: End Phase Set 1 "Polymerization"/"Fusion" Quick-Play Spell from Deck
 function s.regop(e,tp,eg,ep,ev,re,r,rp)
@@ -100,7 +139,6 @@ function s.setop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.SelectMatchingCard(tp,s.setfilter,tp,LOCATION_DECK,0,1,1,nil)
 	local tc=g:GetFirst()
 	if tc and Duel.SSet(tp,tc)>0 then
-		--Cannot be activated unless you control a Fusion Monster
 		local e1=Effect.CreateEffect(e:GetHandler())
 		e1:SetDescription(aux.Stringid(id,2))
 		e1:SetType(EFFECT_TYPE_SINGLE)
