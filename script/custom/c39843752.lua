@@ -58,7 +58,8 @@ end
 function s.otcon(e,c,minc)
 	if c==nil then return true end
 	local tp=c:GetControler()
-	return minc<=1 and Duel.CheckTribute(c,1,1,nil,tp,nil,s.otfilter,tp)
+	local mg=Duel.GetTributeGroup(c):Filter(s.otfilter,nil,tp)
+	return minc<=1 and #mg>0 and Duel.GetMZoneCount(tp,mg:GetFirst())>0
 end
 function s.ottg(e,tp,eg,ep,ev,re,r,rp,chk,c)
 	local mg=Duel.GetTributeGroup(c):Filter(s.otfilter,nil,tp)
