@@ -88,8 +88,14 @@ function s.immop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local ctype=e:GetLabel()
 	if c:IsFaceup() and c:IsRelateToEffect(e) then
+		local desc=aux.Stringid(id,3) --Monster
+		if ctype==TYPE_SPELL then
+			desc=aux.Stringid(id,4) --Spell
+		elseif ctype==TYPE_TRAP then
+			desc=aux.Stringid(id,5) --Trap
+		end
 		local e1=Effect.CreateEffect(c)
-		e1:SetDescription(aux.Stringid(id,3))
+		e1:SetDescription(desc)
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE+EFFECT_FLAG_CLIENT_HINT)
 		e1:SetCode(EFFECT_IMMUNE_EFFECT)
