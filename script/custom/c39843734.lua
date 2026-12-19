@@ -133,7 +133,7 @@ function s.setcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():GetFlagEffect(id)>0
 end
 function s.setfilter(c)
-	return c:IsSetCard(POLY_SET,FUSION_SET) and not c:IsCode(CARD_SUPER_POLY)
+	return (c:IsSetCard(POLY_SET) or c:IsSetCard(FUSION_SET)) and not c:IsCode(CARD_SUPER_POLY)
 		and c:IsType(TYPE_SPELL) and c:IsType(TYPE_QUICKPLAY) and c:IsSSetable()
 end
 function s.settg(e,tp,eg,ep,ev,re,r,rp,chk)
