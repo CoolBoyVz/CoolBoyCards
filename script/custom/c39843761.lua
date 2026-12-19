@@ -42,20 +42,19 @@ function s.initial_effect(c)
 	e3:SetTarget(s.eqtg)
 	e3:SetOperation(s.eqop)
 	c:RegisterEffect(e3)
-	--Bullet 2: Discard replacement marker for "Destruction Sword" effects
+	--Bullet 2: Client-hint marker for "Destruction Sword" discard substitution
 	local e4=Effect.CreateEffect(c)
 	e4:SetDescription(aux.Stringid(id,3)) --str4 in .cdb
 	e4:SetType(EFFECT_TYPE_FIELD)
+	e4:SetProperty(EFFECT_FLAG_CLIENT_HINT)
 	e4:SetCode(id)
 	e4:SetRange(LOCATION_SZONE)
 	e4:SetTargetRange(LOCATION_ONFIELD,0)
 	e4:SetTarget(s.subtg)
-	e4:SetCountLimit(1,{id,1},EFFECT_COUNT_CODE_OATH)
 	c:RegisterEffect(e4)
 end
 s.listed_series={BUSTER_BLADER_SET,DESTRUCTION_SWORD_SET}
 
---Draw trigger
 function s.drcon(e,tp,eg,ep,ev,re,r,rp)
 	local tc=eg:GetFirst()
 	local bc=tc:GetBattleTarget()
@@ -74,7 +73,6 @@ function s.drop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Draw(p,d,REASON_EFFECT)
 end
 
---GY reset
 function s.tfcfilter(c)
 	return c:IsSetCard(DESTRUCTION_SWORD_SET) and c:IsDiscardable()
 end
@@ -92,7 +90,6 @@ function s.tfop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
---Bullet 1: Equip 1 monster from either GY to a "Buster Blader" monster you control
 function s.bbfilter(c)
 	return c:IsFaceup() and c:IsSetCard(BUSTER_BLADER_SET) and c:IsType(TYPE_MONSTER)
 end
@@ -115,7 +112,6 @@ function s.eqop(e,tp,eg,ep,ev,re,r,rp)
 	local bg=Duel.SelectMatchingCard(tp,s.bbfilter,tp,LOCATION_MZONE,0,1,1,nil)
 	local bc=bg:GetFirst()
 	if not bc or not Duel.Equip(tp,tc,bc,true) then return end
-	--Equip limit
 	local e1=Effect.CreateEffect(e:GetHandler())
 	e1:SetType(EFFECT_TYPE_SINGLE)
 	e1:SetCode(EFFECT_EQUIP_LIMIT)
@@ -123,7 +119,6 @@ function s.eqop(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetReset(RESET_EVENT|RESETS_STANDARD)
 	e1:SetValue(function(_,c) return c==bc end)
 	tc:RegisterEffect(e1)
-	--ATK/DEF boost = half of the equipped monster's ATK/DEF
 	local atk=math.floor(math.max(0,tc:GetTextAttack())/2)
 	local def=math.floor(math.max(0,tc:GetTextDefense())/2)
 	local e2=Effect.CreateEffect(e:GetHandler())
@@ -136,7 +131,6 @@ function s.eqop(e,tp,eg,ep,ev,re,r,rp)
 	e3:SetCode(EFFECT_UPDATE_DEFENSE)
 	e3:SetValue(def)
 	tc:RegisterEffect(e3)
-	--Negate opponent's monsters with that equipped monster's name (field & activated effects)
 	local code=tc:GetOriginalCodeRule()
 	local e4=Effect.CreateEffect(e:GetHandler())
 	e4:SetType(EFFECT_TYPE_FIELD)
@@ -166,8 +160,35 @@ end
 function s.distg(e,c)
 	return c:IsCode(e:GetLabel())
 end
-
---Bullet 2: Target filter for "Destruction Sword" cards that can substitute an Equip Card discard
 function s.subtg(e,c)
 	return c:IsSetCard(DESTRUCTION_SWORD_SET)
+end
+
+--Helper called by "Destruction Sword" discard costs (e.g., Destruction Sword Memories)
+function s.eqsubfilter(c)
+	return c:IsFaceup() and c:IsType(TYPE_EQUIP) and c:IsAbleToGraveAsCost()
+end
+function s.CheckDiscardSub(tp,fallback_filter)
+	local tactic=Duel.GetFirstMatchingCard(function(c)
+		return c:IsFaceup() and c:IsCode(id) and c:GetFlagEffect(id)==0
+	end,tp,LOCATION_SZONE,0,nil)
+	local has_eq=tactic and Duel.IsExistingMatchingCard(s.eqsubfilter,tp,LOCATION_ONFIELD,0,1,nil)
+	local has_disc=Duel.IsExistingMatchingCard(fallback_filter,tp,LOCATION_HAND,0,1,nil)
+	if not (has_eq or has_disc) then return false end
+	if has_eq and (not has_disc or Duel.SelectYesNo(tp,aux.Stringid(id,3))) then
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
+		local g=Duel.SelectMatchingCard(tp,s.eqsubfilter,tp,LOCATION_ONFIELD,0,1,1,nil)
+		if #g>0 then
+			tactic:RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,0,1)
+			Duel.SendtoGrave(g,REASON_COST)
+			return true
+		end
+	end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DISCARD)
+	local g=Duel.SelectMatchingCard(tp,fallback_filter,tp,LOCATION_HAND,0,1,1,nil)
+	if #g>0 then
+		Duel.SendtoGrave(g,REASON_COST|REASON_DISCARD)
+		return true
+	end
+	return false
 end
