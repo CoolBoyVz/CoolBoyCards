@@ -2,6 +2,7 @@
 local s,id=GetID()
 local CARD_FALLEN_OF_ALBAZ=68468459
 local CARD_SUPER_POLY=48130397
+local CARD_POLYMERIZATION=24094653
 local FUSION_SET=0x46
 
 function s.initial_effect(c)
@@ -58,7 +59,7 @@ function s.initial_effect(c)
 	e3:SetOperation(s.setop)
 	c:RegisterEffect(e3)
 end
-s.listed_names={CARD_FALLEN_OF_ALBAZ,CARD_SUPER_POLY}
+s.listed_names={CARD_FALLEN_OF_ALBAZ,CARD_SUPER_POLY,CARD_POLYMERIZATION}
 s.listed_series={FUSION_SET}
 s.material={CARD_FALLEN_OF_ALBAZ}
 
@@ -134,7 +135,13 @@ function s.setcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():GetFlagEffect(id)>0
 end
 function s.setfilter(c)
-	if not c:IsSetCard(FUSION_SET) or c:IsCode(CARD_SUPER_POLY) or not c:IsSSetable() then
+	if c:IsCode(CARD_SUPER_POLY) or not c:IsSSetable() then
+		return false
+	end
+	if c:IsCode(CARD_POLYMERIZATION) then
+		return true
+	end
+	if not c:IsSetCard(FUSION_SET) then
 		return false
 	end
 	return (c:IsType(TYPE_SPELL) and c:IsType(TYPE_NORMAL))
