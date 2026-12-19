@@ -26,7 +26,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e0b)
 	--Effect 1: Banish up to 2 Insect/Plant/Reptile from GY; add that many "Ragnaraika" monsters with different names from Deck
 	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(id,0))
+	e1:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e1:SetCategory(CATEGORY_TOHAND|CATEGORY_SEARCH)
 	e1:SetType(EFFECT_TYPE_IGNITION)
 	e1:SetRange(LOCATION_MZONE)
@@ -37,7 +37,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e1)
 	--Effect 2 (GY): Target 1 Insect/Plant/Reptile you control; place it on bottom of Deck, and if you do, Special Summon this card
 	local e2=Effect.CreateEffect(c)
-	e2:SetDescription(aux.Stringid(id,1))
+	e2:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e2:SetCategory(CATEGORY_TODECK|CATEGORY_SPECIAL_SUMMON)
 	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
@@ -74,32 +74,19 @@ end
 function s.counterfilter(c)
 	return c:IsRace(RACE_INSECT|RACE_PLANT|RACE_REPTILE)
 end
-function s.locklimit(e,c)
+function s.lockfilter(e,c)
 	return not c:IsRace(RACE_INSECT|RACE_PLANT|RACE_REPTILE)
 end
 function s.apply_lock(e,tp)
-	local c=e:GetHandler()
-	--Summon restriction
-	local e1=Effect.CreateEffect(c)
+	local e1=Effect.CreateEffect(e:GetHandler())
+	e1:SetDescription(aux.Stringid(id,2)) --str3 in .cdb
 	e1:SetType(EFFECT_TYPE_FIELD)
-	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET|EFFECT_FLAG_OATH)
+	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET|EFFECT_FLAG_OATH|EFFECT_FLAG_CLIENT_HINT)
 	e1:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
 	e1:SetTargetRange(1,0)
-	e1:SetTarget(s.locklimit)
+	e1:SetTarget(s.lockfilter)
 	e1:SetReset(RESET_PHASE|PHASE_END)
 	Duel.RegisterEffect(e1,tp)
-	--Client hint (reads str3 / aux.Stringid(id,2) from the loaded .cdb)
-	if aux.RegisterClientHint then
-		aux.RegisterClientHint(c,EFFECT_FLAG_OATH,tp,1,0,aux.Stringid(id,2),RESET_PHASE|PHASE_END)
-	else
-		local e2=Effect.CreateEffect(c)
-		e2:SetDescription(aux.Stringid(id,2))
-		e2:SetType(EFFECT_TYPE_FIELD)
-		e2:SetProperty(EFFECT_FLAG_PLAYER_TARGET|EFFECT_FLAG_OATH|EFFECT_FLAG_CLIENT_HINT)
-		e2:SetTargetRange(1,0)
-		e2:SetReset(RESET_PHASE|PHASE_END)
-		Duel.RegisterEffect(e2,tp)
-	end
 end
 
 --Effect 1: Banish up to 2 Insect/Plant/Reptile from GY; search that many differently named "Ragnaraika" monsters
@@ -132,7 +119,6 @@ function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	local ct=e:GetLabel()
-	if ct<=0 then return end
 	local g=Duel.GetMatchingGroup(s.thfilter,tp,LOCATION_DECK,0,nil)
 	if #g<ct or g:GetClassCount(Card.GetCode)<ct then return end
 	local sg=aux.SelectUnselectGroup(g,e,tp,ct,ct,s.dncheck,1,tp,HINTMSG_ATOHAND)
