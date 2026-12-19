@@ -66,7 +66,7 @@ function s.oppfilter(c,att)
 	return (c:IsFaceup() or c:IsLocation(LOCATION_GRAVE)) and c:IsType(TYPE_MONSTER) and c:IsAttribute(att)
 end
 function s.eqfilter(c,tp)
-	return c:IsFaceup() and c:IsType(TYPE_EFFECT) and c:IsAbleToChangeControler()
+	return c:IsFaceup() and c:IsType(TYPE_EFFECT)
 		and Duel.IsExistingMatchingCard(s.oppfilter,tp,0,LOCATION_MZONE|LOCATION_GRAVE,1,nil,c:GetAttribute())
 end
 function s.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
