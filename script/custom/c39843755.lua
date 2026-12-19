@@ -115,4 +115,19 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 		e2:SetReset(RESET_EVENT|RESETS_STANDARD)
 		tc:RegisterEffect(e2)
 		--Its ATK becomes 2600
-		local e3
+		local e3=Effect.CreateEffect(c)
+		e3:SetType(EFFECT_TYPE_SINGLE)
+		e3:SetCode(EFFECT_SET_ATTACK_FINAL)
+		e3:SetValue(2600)
+		e3:SetReset(RESET_EVENT|RESETS_STANDARD)
+		tc:RegisterEffect(e3)
+		--Its name becomes "Buster Blader"
+		local e4=Effect.CreateEffect(c)
+		e4:SetType(EFFECT_TYPE_SINGLE)
+		e4:SetCode(EFFECT_CHANGE_CODE)
+		e4:SetValue(CARD_BUSTER_BLADER)
+		e4:SetReset(RESET_EVENT|RESETS_STANDARD)
+		tc:RegisterEffect(e4)
+	end
+	Duel.SpecialSummonComplete()
+end
