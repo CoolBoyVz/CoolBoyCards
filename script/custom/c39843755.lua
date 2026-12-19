@@ -12,6 +12,14 @@ function s.initial_effect(c)
 	else
 		aux.AddSynchroProcedure(c,nil,aux.NonTuner(nil),1)
 	end
+	--This card's name becomes "Buster Blader" while on the field or in the GY
+	local e0=Effect.CreateEffect(c)
+	e0:SetType(EFFECT_TYPE_SINGLE)
+	e0:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+	e0:SetCode(EFFECT_CHANGE_CODE)
+	e0:SetRange(LOCATION_MZONE|LOCATION_GRAVE)
+	e0:SetValue(CARD_BUSTER_BLADER)
+	c:RegisterEffect(e0)
 	--Gains 500 ATK for each Dragon monster and/or "Destruction Sword" card on the field or in the GYs
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -22,23 +30,23 @@ function s.initial_effect(c)
 	c:RegisterEffect(e1)
 	--Target 1 "Destruction Sword" monster in your GY; add it to hand or Special Summon it in Defense Position
 	local e2=Effect.CreateEffect(c)
-	e2:SetDescription(aux.Stringid(id,0))
+	e2:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e2:SetCategory(CATEGORY_TOHAND|CATEGORY_SPECIAL_SUMMON)
 	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e2:SetRange(LOCATION_MZONE)
-	e2:SetCountLimit(1,id)
+	e2:SetCountLimit(1,{id,1},EFFECT_COUNT_CODE_OATH)
 	e2:SetTarget(s.thtg)
 	e2:SetOperation(s.thop)
 	c:RegisterEffect(e2)
 	--Target 1 Monster Card equipped to this card; Special Summon it (negated, 2600 ATK, name becomes "Buster Blader")
 	local e3=Effect.CreateEffect(c)
-	e3:SetDescription(aux.Stringid(id,1))
+	e3:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e3:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e3:SetType(EFFECT_TYPE_IGNITION)
 	e3:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e3:SetRange(LOCATION_MZONE)
-	e3:SetCountLimit(1,id)
+	e3:SetCountLimit(1,{id,1},EFFECT_COUNT_CODE_OATH)
 	e3:SetTarget(s.sptg)
 	e3:SetOperation(s.spop)
 	c:RegisterEffect(e3)
@@ -52,7 +60,7 @@ function s.atkfilter(c)
 		and ((c:IsType(TYPE_MONSTER) and c:IsRace(RACE_DRAGON)) or c:IsSetCard(DESTRUCTION_SWORD_SET))
 end
 function s.atkval(e,c)
-	return Duel.GetMatchingGroupCount(s.atkfilter,e:GetHandlerPlayer(),LOCATION_ONFIELD|LOCATION_GRAVE,LOCATION_ONFIELD|LOCATION_GRAVE,nil)*200
+	return Duel.GetMatchingGroupCount(s.atkfilter,e:GetHandlerPlayer(),LOCATION_ONFIELD|LOCATION_GRAVE,LOCATION_ONFIELD|LOCATION_GRAVE,nil)*500
 end
 
 --Effect 1: Target 1 "Destruction Sword" monster in GY; add to hand or Special Summon in Defense Position
@@ -75,7 +83,7 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	local th=tc:IsAbleToHand()
 	local sp=Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 		and tc:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_DEFENSE)
-	if th and (not sp or Duel.SelectOption(tp,1190,1152)==0) then
+	if th and (not sp or Duel.SelectOption(tp,aux.Stringid(id,2),aux.Stringid(id,3))==0) then
 		Duel.SendtoHand(tc,nil,REASON_EFFECT)
 		Duel.ConfirmCards(1-tp,tc)
 	elseif sp then

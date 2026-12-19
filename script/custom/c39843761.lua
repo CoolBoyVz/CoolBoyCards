@@ -31,7 +31,7 @@ function s.initial_effect(c)
 	e2:SetTarget(s.tftg)
 	e2:SetOperation(s.tfop)
 	c:RegisterEffect(e2)
-	--Bullet 1: Target 1 monster from either GY and equip it to a "Buster Blader" monster you control
+	--Target 1 monster from either GY and equip it to a "Buster Blader" monster you control
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,2)) --str3 in .cdb
 	e3:SetCategory(CATEGORY_EQUIP)
@@ -42,16 +42,6 @@ function s.initial_effect(c)
 	e3:SetTarget(s.eqtg)
 	e3:SetOperation(s.eqop)
 	c:RegisterEffect(e3)
-	--Bullet 2: Client-hint marker for "Destruction Sword" discard substitution
-	local e4=Effect.CreateEffect(c)
-	e4:SetDescription(aux.Stringid(id,3)) --str4 in .cdb
-	e4:SetType(EFFECT_TYPE_FIELD)
-	e4:SetProperty(EFFECT_FLAG_CLIENT_HINT)
-	e4:SetCode(id)
-	e4:SetRange(LOCATION_SZONE)
-	e4:SetTargetRange(LOCATION_ONFIELD,0)
-	e4:SetTarget(s.subtg)
-	c:RegisterEffect(e4)
 end
 s.listed_series={BUSTER_BLADER_SET,DESTRUCTION_SWORD_SET}
 
@@ -159,48 +149,4 @@ function s.eqop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.distg(e,c)
 	return c:IsCode(e:GetLabel())
-end
-function s.subtg(e,c)
-	return c:IsSetCard(DESTRUCTION_SWORD_SET)
-end
-
---Equip Cards on field (including monsters equipped to another monster, like Whelp)
-function s.eqsubfilter(c)
-	return c:IsFaceup() and c:IsLocation(LOCATION_SZONE)
-		and (c:IsType(TYPE_EQUIP) or c:GetEquipTarget()~=nil)
-		and c:IsAbleToGraveAsCost()
-end
-
---Helper called by "Destruction Sword" discard costs (e.g., Destruction Sword Memories)
-function s.CanDiscardSub(tp,fallback_filter)
-	local tactic=Duel.GetFirstMatchingCard(function(c)
-		return c:IsFaceup() and c:IsCode(id) and c:GetFlagEffect(id)==0
-	end,tp,LOCATION_SZONE,0,nil)
-	local has_eq=tactic and Duel.IsExistingMatchingCard(s.eqsubfilter,tp,LOCATION_SZONE,0,1,nil)
-	local has_disc=Duel.IsExistingMatchingCard(fallback_filter,tp,LOCATION_HAND,0,1,nil)
-	return has_eq or has_disc
-end
-function s.CheckDiscardSub(tp,fallback_filter)
-	local tactic=Duel.GetFirstMatchingCard(function(c)
-		return c:IsFaceup() and c:IsCode(id) and c:GetFlagEffect(id)==0
-	end,tp,LOCATION_SZONE,0,nil)
-	local has_eq=tactic and Duel.IsExistingMatchingCard(s.eqsubfilter,tp,LOCATION_SZONE,0,1,nil)
-	local has_disc=Duel.IsExistingMatchingCard(fallback_filter,tp,LOCATION_HAND,0,1,nil)
-	if not (has_eq or has_disc) then return false end
-	if has_eq and (not has_disc or Duel.SelectYesNo(tp,aux.Stringid(id,3))) then
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-		local g=Duel.SelectMatchingCard(tp,s.eqsubfilter,tp,LOCATION_SZONE,0,1,1,nil)
-		if #g>0 then
-			tactic:RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,0,1)
-			Duel.SendtoGrave(g,REASON_COST)
-			return true
-		end
-	end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DISCARD)
-	local g=Duel.SelectMatchingCard(tp,fallback_filter,tp,LOCATION_HAND,0,1,1,nil)
-	if #g>0 then
-		Duel.SendtoGrave(g,REASON_COST|REASON_DISCARD)
-		return true
-	end
-	return false
 end
