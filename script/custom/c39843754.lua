@@ -18,7 +18,7 @@ function s.initial_effect(c)
 	e0:SetCode(EFFECT_MATERIAL_CHECK)
 	e0:SetValue(s.valcheck)
 	c:RegisterEffect(e0)
-	--Once per turn (Quick Effect): equip 1 Effect Monster you control with the same Attribute as a monster on opponent's field or GY (+300 ATK)
+	--Once per turn (Quick Effect): target 1 Effect Monster your opponent controls with the same Attribute as a monster on your field or GY; equip it (+300 ATK)
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCategory(CATEGORY_EQUIP)
@@ -61,21 +61,20 @@ function s.valcheck(e,c)
 	end
 end
 
---Effect 1: Equip 1 Effect Monster you control with the same Attribute as a monster in opponent's field or GY
-function s.oppfilter(c,att)
+--Check if you have a monster on your field or GY with the same Attribute
+function s.myfilter(c,att)
 	return (c:IsFaceup() or c:IsLocation(LOCATION_GRAVE)) and c:IsType(TYPE_MONSTER) and c:IsAttribute(att)
 end
 function s.eqfilter(c,tp)
-	return c:IsFaceup() and c:IsType(TYPE_EFFECT)
-		and Duel.IsExistingMatchingCard(s.oppfilter,tp,0,LOCATION_MZONE|LOCATION_GRAVE,1,nil,c:GetAttribute())
+	return c:IsFaceup() and c:IsType(TYPE_EFFECT) and c:IsAbleToChangeControler()
+		and Duel.IsExistingMatchingCard(s.myfilter,tp,LOCATION_MZONE|LOCATION_GRAVE,0,1,nil,c:GetAttribute())
 end
 function s.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	local c=e:GetHandler()
-	if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_MZONE) and chkc~=c and s.eqfilter(chkc,tp) end
+	if chkc then return chkc:IsControler(1-tp) and chkc:IsLocation(LOCATION_MZONE) and s.eqfilter(chkc,tp) end
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>0
-		and Duel.IsExistingTarget(s.eqfilter,tp,LOCATION_MZONE,0,1,c,tp) end
+		and Duel.IsExistingTarget(s.eqfilter,tp,0,LOCATION_MZONE,1,nil,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_EQUIP)
-	local g=Duel.SelectTarget(tp,s.eqfilter,tp,LOCATION_MZONE,0,1,1,c,tp)
+	local g=Duel.SelectTarget(tp,s.eqfilter,tp,0,LOCATION_MZONE,1,1,nil,tp)
 	Duel.SetOperationInfo(0,CATEGORY_EQUIP,g,1,0,0)
 	--If "Flame Swordsman" was used as Fusion Material, opponent cannot respond
 	if e:GetLabelObject():GetLabel()==1 then
