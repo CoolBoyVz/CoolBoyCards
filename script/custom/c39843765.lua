@@ -22,7 +22,7 @@ function s.initial_effect(c)
 	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e2:SetRange(LOCATION_GRAVE)
 	e2:SetCountLimit(1,{id,1})
-	e2:SetCost(aux.bfgcost)
+	e2:SetCost(s.setcost)
 	e2:SetTarget(s.settg)
 	e2:SetOperation(s.setop)
 	c:RegisterEffect(e2)
@@ -54,7 +54,7 @@ function s.actop(e,tp,eg,ep,ev,re,r,rp)
 	if ft<0 then ft=0 end
 	local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.dsmonfilter),tp,LOCATION_DECK|LOCATION_GRAVE,0,nil,e,tp,ft)
 	if #g==0 then return end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_OPERATECARD)
+	Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(id,0)) --str1 in .cdb
 	local tc=g:Select(tp,1,1,nil):GetFirst()
 	if not tc then return end
 	local can_sp=ft>0 and tc:IsCanBeSpecialSummoned(e,0,tp,false,false)
@@ -66,7 +66,12 @@ function s.actop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
---GY Set target: 1 "Destruction Sword" Trap in your GY
+--GY Set effect: banish this card as cost, target 1 "Destruction Sword" Trap in your GY and Set it
+function s.setcost(e,tp,eg,ep,ev,re,r,rp,chk)
+	local c=e:GetHandler()
+	if chk==0 then return c:IsAbleToRemoveAsCost() end
+	Duel.Remove(c,POS_FACEUP,REASON_COST)
+end
 function s.setfilter(c)
 	return c:IsSetCard(DESTRUCTION_SWORD_SET) and c:IsType(TYPE_TRAP) and c:IsSSetable()
 end
