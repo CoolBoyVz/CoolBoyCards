@@ -40,31 +40,29 @@ function s.actcon(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.dsmonfilter(c,e,tp,ft)
 	return c:IsSetCard(DESTRUCTION_SWORD_SET) and c:IsType(TYPE_MONSTER)
-		and ((ft>0 and c:IsCanBeSpecialSummoned(e,0,tp,false,false)) or c:IsAbleToGrave())
+		and ((ft>0 and c:IsCanBeSpecialSummoned(e,0,tp,false,false)) or (c:IsLocation(LOCATION_DECK) and c:IsAbleToGrave()))
 end
 function s.acttg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
+	if ft<0 then ft=0 end
 	if chk==0 then return Duel.IsExistingMatchingCard(s.dsmonfilter,tp,LOCATION_DECK|LOCATION_GRAVE,0,1,nil,e,tp,ft) end
-	Duel.SetPossibleOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK|LOCATION_GRAVE)
-	Duel.SetPossibleOperationInfo(0,CATEGORY_TOGRAVE,nil,1,tp,LOCATION_DECK|LOCATION_GRAVE)
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK|LOCATION_GRAVE)
+	Duel.SetOperationInfo(0,CATEGORY_TOGRAVE,nil,1,tp,LOCATION_DECK)
 end
 function s.actop(e,tp,eg,ep,ev,re,r,rp)
 	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
+	if ft<0 then ft=0 end
 	local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.dsmonfilter),tp,LOCATION_DECK|LOCATION_GRAVE,0,nil,e,tp,ft)
 	if #g==0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_OPERATECARD)
 	local tc=g:Select(tp,1,1,nil):GetFirst()
 	if not tc then return end
 	local can_sp=ft>0 and tc:IsCanBeSpecialSummoned(e,0,tp,false,false)
-	local can_tg=tc:IsAbleToGrave()
+	local can_tg=tc:IsLocation(LOCATION_DECK) and tc:IsAbleToGrave()
 	if can_sp and (not can_tg or Duel.SelectOption(tp,aux.Stringid(id,2),aux.Stringid(id,3))==0) then
 		Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP)
 	elseif can_tg then
-		if tc:IsLocation(LOCATION_GRAVE) then
-			Duel.HintSelection(Group.FromCards(tc))
-		else
-			Duel.SendtoGrave(tc,REASON_EFFECT)
-		end
+		Duel.SendtoGrave(tc,REASON_EFFECT)
 	end
 end
 
