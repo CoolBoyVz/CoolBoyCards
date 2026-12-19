@@ -66,11 +66,11 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		if not tc then return end
 		local th=tc:IsAbleToHand()
 		local tg=tc:IsAbleToGrave()
-		if th and (not tg or Duel.SelectOption(tp,1190,1191)==0) then
+		if th and (not tg or Duel.SelectOption(tp,aux.Stringid(id,4),aux.Stringid(id,5))==0) then
 			Duel.SendtoHand(tc,nil,REASON_EFFECT)
 			Duel.ConfirmCards(1-tp,tc)
 		else
-			Duel.SendtoGrave(tc,REASON_EFFECT)
+			Duel.SendtoGrave(tc,nil,REASON_EFFECT)
 		end
 	else
 		--Equip 1 Level 4 or lower "Destruction Sword" monster from Deck to a "Buster Blader" monster you control
