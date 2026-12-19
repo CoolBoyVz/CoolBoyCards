@@ -1,17 +1,19 @@
 --Endalion the Terminator Dragon
 local s,id=GetID()
-local CARD_FALLEN_OF_ALBAZ=68468459
-local POLY_FUSION_SET=0x46
+local CARD_ALBAZ=68468459
+local CARD_SUPER_POLY=48130397
+local POLY_SET=0x46
+local FUSION_SET=0x95
 
 function s.initial_effect(c)
 	--Fusion Summon: 1 "Fallen of Albaz" + 1+ Fusion monsters
 	c:EnableReviveLimit()
 	if Fusion and Fusion.AddProcMixRep then
-		Fusion.AddProcMixRep(c,true,true,s.ffilter,1,99,CARD_FALLEN_OF_ALBAZ)
+		Fusion.AddProcMixRep(c,true,true,s.ffilter,1,99,CARD_ALBAZ)
 	elseif aux.AddFusionProcMixRep then
-		aux.AddFusionProcMixRep(c,true,true,s.ffilter,1,99,CARD_FALLEN_OF_ALBAZ)
+		aux.AddFusionProcMixRep(c,true,true,s.ffilter,1,99,CARD_ALBAZ)
 	end
-	--Effect 1a: Negate inherent Special Summon and destroy
+	--Effect 1a: When opponent would Special Summon a monster(s)
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e1:SetCategory(CATEGORY_DISABLE_SUMMON|CATEGORY_DESTROY)
@@ -24,7 +26,7 @@ function s.initial_effect(c)
 	e1:SetTarget(s.distg)
 	e1:SetOperation(s.disop)
 	c:RegisterEffect(e1)
-	--Effect 1b: Negate monster effect that Special Summons and destroy summoned monster(s)
+	--Effect 1b: When opponent activates a monster effect that Special Summons a monster(s)
 	local e1b=Effect.CreateEffect(c)
 	e1b:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e1b:SetCategory(CATEGORY_NEGATE|CATEGORY_DESTROY)
@@ -45,7 +47,7 @@ function s.initial_effect(c)
 	e2:SetCode(EVENT_TO_GRAVE)
 	e2:SetOperation(s.regop)
 	c:RegisterEffect(e2)
-	--End Phase: Set 1 "Polymerization" or "Fusion" Quick-Play Spell from Deck
+	--Effect 2: End Phase Set 1 "Polymerization" or "Fusion" Quick-Play Spell (except "Super Polymerization") from Deck
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e3:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_TRIGGER_O)
@@ -57,9 +59,9 @@ function s.initial_effect(c)
 	e3:SetOperation(s.setop)
 	c:RegisterEffect(e3)
 end
-s.listed_names={CARD_FALLEN_OF_ALBAZ}
-s.listed_series={POLY_FUSION_SET}
-s.material={CARD_FALLEN_OF_ALBAZ}
+s.listed_names={CARD_ALBAZ,CARD_SUPER_POLY}
+s.listed_series={POLY_SET,FUSION_SET}
+s.material={CARD_ALBAZ}
 
 function s.ffilter(c,fc,sumtype,tp)
 	return c:IsType(TYPE_FUSION)
@@ -70,7 +72,7 @@ function s.discon(e,tp,eg,ep,ev,re,r,rp)
 	return ep~=tp and Duel.GetCurrentChain(true)==0
 end
 
---Effect 1b: Monster effect that Special Summons
+--Effect 1b: Opponent monster effect activation that includes a Special Summon
 function s.negcon(e,tp,eg,ep,ev,re,r,rp)
 	if ep==tp or not re:IsActiveType(TYPE_MONSTER)
 		or e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED) or not Duel.IsChainNegatable(ev) then
@@ -85,9 +87,9 @@ end
 
 function s.lists_albaz_mat(c)
 	if Card.ListsCodeAsMaterial then
-		return c:ListsCodeAsMaterial(CARD_FALLEN_OF_ALBAZ)
+		return c:ListsCodeAsMaterial(CARD_ALBAZ)
 	elseif aux.IsMaterialListCode then
-		return aux.IsMaterialListCode(c,CARD_FALLEN_OF_ALBAZ)
+		return aux.IsMaterialListCode(c,CARD_ALBAZ)
 	end
 	return false
 end
@@ -112,39 +114,26 @@ end
 function s.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
 	Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
-	Duel.SetOperationInfo(0,CATEGORY_DESTROY,nil,0,1-tp,1)
+	if re:GetHandler():IsDestructable() and re:GetHandler():IsRelateToEffect(re) then
+		Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,1,0,0)
+	end
 end
 function s.negop(e,tp,eg,ep,ev,re,r,rp)
-	local g=Group.CreateGroup()
-	g:KeepAlive()
-	local reg=Effect.CreateEffect(e:GetHandler())
-	reg:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
-	reg:SetCode(EVENT_SPSUMMON_SUCCESS)
-	reg:SetLabelObject(g)
-	reg:SetOperation(function(_,_,sg)
-		if sg then g:Merge(sg) end
-	end)
-	reg:SetReset(RESET_CHAIN)
-	Duel.RegisterEffect(reg,tp)
-	if Duel.NegateActivation(ev) then
-		Duel.BreakEffect()
-		local dg=g:Filter(Card.IsLocation,nil,LOCATION_MZONE)
-		if #dg>0 then
-			Duel.Destroy(dg,REASON_EFFECT)
-		end
+	if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) then
+		Duel.Destroy(eg,REASON_EFFECT)
 	end
-	g:DeleteGroup()
 end
 
 --Effect 2: End Phase Set 1 "Polymerization"/"Fusion" Quick-Play Spell from Deck
 function s.regop(e,tp,eg,ep,ev,re,r,rp)
-	e:GetHandler():RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,0,1)
+	local c=e:GetHandler()
+	c:RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,0,1)
 end
 function s.setcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():GetFlagEffect(id)>0
 end
 function s.setfilter(c)
-	return (c:IsSetCard(POLY_FUSION_SET) or c:IsSetCard(0x46))
+	return c:IsSetCard(POLY_SET,FUSION_SET) and not c:IsCode(CARD_SUPER_POLY)
 		and c:IsType(TYPE_SPELL) and c:IsType(TYPE_QUICKPLAY) and c:IsSSetable()
 end
 function s.settg(e,tp,eg,ep,ev,re,r,rp,chk)
