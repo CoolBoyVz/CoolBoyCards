@@ -18,7 +18,7 @@ function s.initial_effect(c)
 	e0:SetCode(EFFECT_MATERIAL_CHECK)
 	e0:SetValue(s.valcheck)
 	c:RegisterEffect(e0)
-	--Once per turn (Quick Effect): target 1 Effect Monster in opponent's field or GY with the same Attribute as a monster in your field or GY; equip it (+300 ATK)
+	--Once per turn (Quick Effect): target 1 Effect Monster your opponent controls with the same Attribute as a monster on your field; equip it (+300 ATK)
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCategory(CATEGORY_EQUIP)
@@ -61,22 +61,20 @@ function s.valcheck(e,c)
 	end
 end
 
---Check if you have a monster on your field or GY with the same Attribute
+--Check if you control a face-up monster with the same Attribute
 function s.myfilter(c,att)
-	return (c:IsFaceup() or c:IsLocation(LOCATION_GRAVE)) and c:IsType(TYPE_MONSTER) and c:IsAttribute(att)
+	return c:IsFaceup() and c:IsAttribute(att)
 end
 function s.eqfilter(c,tp)
-	return (c:IsFaceup() or c:IsLocation(LOCATION_GRAVE))
-		and c:IsType(TYPE_EFFECT)
-		and not c:IsForbidden()
-		and Duel.IsExistingMatchingCard(s.myfilter,tp,LOCATION_MZONE|LOCATION_GRAVE,0,1,nil,c:GetAttribute())
+	return c:IsFaceup() and c:IsType(TYPE_EFFECT) and c:IsAbleToChangeControler()
+		and Duel.IsExistingMatchingCard(s.myfilter,tp,LOCATION_MZONE,0,1,nil,c:GetAttribute())
 end
 function s.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsControler(1-tp) and (chkc:IsLocation(LOCATION_MZONE) or chkc:IsLocation(LOCATION_GRAVE)) and s.eqfilter(chkc,tp) end
+	if chkc then return chkc:IsControler(1-tp) and chkc:IsLocation(LOCATION_MZONE) and s.eqfilter(chkc,tp) end
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>0
-		and Duel.IsExistingTarget(s.eqfilter,tp,0,LOCATION_MZONE|LOCATION_GRAVE,1,nil,tp) end
+		and Duel.IsExistingTarget(s.eqfilter,tp,0,LOCATION_MZONE,1,nil,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_EQUIP)
-	local g=Duel.SelectTarget(tp,s.eqfilter,tp,0,LOCATION_MZONE|LOCATION_GRAVE,1,1,nil,tp)
+	local g=Duel.SelectTarget(tp,s.eqfilter,tp,0,LOCATION_MZONE,1,1,nil,tp)
 	Duel.SetOperationInfo(0,CATEGORY_EQUIP,g,1,0,0)
 	--If "Flame Swordsman" was used as Fusion Material, opponent cannot respond
 	if e:GetLabelObject():GetLabel()==1 then
@@ -89,8 +87,7 @@ end
 function s.eqop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
-	if tc and tc:IsRelateToEffect(e) and (tc:IsFaceup() or tc:IsLocation(LOCATION_GRAVE))
-		and c:IsRelateToEffect(e) and c:IsFaceup()
+	if tc and tc:IsRelateToEffect(e) and tc:IsFaceup() and c:IsRelateToEffect(e) and c:IsFaceup()
 		and Duel.GetLocationCount(tp,LOCATION_SZONE)>0 then
 		if not Duel.Equip(tp,tc,c,true) then return end
 		--Equip limit
