@@ -52,6 +52,15 @@ function s.initial_effect(c)
 	e4:SetTargetRange(LOCATION_ONFIELD,0)
 	e4:SetTarget(s.subtg)
 	c:RegisterEffect(e4)
+	--Cost-replacement hook for "Destruction Sword" discard costs
+	local e5=Effect.CreateEffect(c)
+	e5:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
+	e5:SetCode(EFFECT_SEND_REPLACE)
+	e5:SetRange(LOCATION_SZONE)
+	e5:SetTarget(s.reptg)
+	e5:SetValue(function(e,c) return false end)
+	e5:SetOperation(s.repop)
+	c:RegisterEffect(e5)
 end
 s.listed_series={BUSTER_BLADER_SET,DESTRUCTION_SWORD_SET}
 
@@ -164,31 +173,21 @@ function s.subtg(e,c)
 	return c:IsSetCard(DESTRUCTION_SWORD_SET)
 end
 
---Helper called by "Destruction Sword" discard costs (e.g., Destruction Sword Memories)
+--Equip Cards on field (including monsters equipped to another monster, like Whelp)
 function s.eqsubfilter(c)
-	return c:IsFaceup() and c:IsType(TYPE_EQUIP) and c:IsAbleToGraveAsCost()
+	return c:IsFaceup() and c:IsLocation(LOCATION_SZONE)
+		and (c:IsType(TYPE_EQUIP) or c:GetEquipTarget()~=nil)
+		and c:IsAbleToGraveAsCost()
 end
-function s.CheckDiscardSub(tp,fallback_filter)
-	local tactic=Duel.GetFirstMatchingCard(function(c)
-		return c:IsFaceup() and c:IsCode(id) and c:GetFlagEffect(id)==0
-	end,tp,LOCATION_SZONE,0,nil)
-	local has_eq=tactic and Duel.IsExistingMatchingCard(s.eqsubfilter,tp,LOCATION_ONFIELD,0,1,nil)
-	local has_disc=Duel.IsExistingMatchingCard(fallback_filter,tp,LOCATION_HAND,0,1,nil)
-	if not (has_eq or has_disc) then return false end
-	if has_eq and (not has_disc or Duel.SelectYesNo(tp,aux.Stringid(id,3))) then
+function s.reptg(e,tp,eg,ep,ev,re,r,rp,chk)
+	local c=e:GetHandler()
+	if chk==0 then
+		if (r&REASON_COST)==0 or (r&REASON_DISCARD)==0 then return false end
+		if c:GetFlagEffect(id)>0 then return false end
+		if not re or not re:GetHandler() or not re:GetHandler():IsSetCard(DESTRUCTION_SWORD_SET) then return false end
+		if not eg:IsExists(function(tc) return tc:IsLocation(LOCATION_HAND) and tc:IsControler(tp) end,1,nil) then return false end
+		return Duel.IsExistingMatchingCard(s.eqsubfilter,tp,LOCATION_SZONE,0,1,nil)
+	end
+	if Duel.SelectYesNo(tp,aux.Stringid(id,3)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-		local g=Duel.SelectMatchingCard(tp,s.eqsubfilter,tp,LOCATION_ONFIELD,0,1,1,nil)
-		if #g>0 then
-			tactic:RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,0,1)
-			Duel.SendtoGrave(g,REASON_COST)
-			return true
-		end
-	end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DISCARD)
-	local g=Duel.SelectMatchingCard(tp,fallback_filter,tp,LOCATION_HAND,0,1,1,nil)
-	if #g>0 then
-		Duel.SendtoGrave(g,REASON_COST|REASON_DISCARD)
-		return true
-	end
-	return false
-end
+		local g=Duel.SelectMatchingCard(tp,s
