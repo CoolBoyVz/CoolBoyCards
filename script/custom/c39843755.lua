@@ -60,7 +60,7 @@ function s.atkfilter(c)
 		and ((c:IsType(TYPE_MONSTER) and c:IsRace(RACE_DRAGON)) or c:IsSetCard(DESTRUCTION_SWORD_SET))
 end
 function s.atkval(e,c)
-	return Duel.GetMatchingGroupCount(s.atkfilter,e:GetHandlerPlayer(),LOCATION_ONFIELD|LOCATION_GRAVE,LOCATION_ONFIELD|LOCATION_GRAVE,nil)*500
+	return Duel.GetMatchingGroupCount(s.atkfilter,e:GetHandlerPlayer(),LOCATION_ONFIELD|LOCATION_GRAVE,LOCATION_ONFIELD|LOCATION_GRAVE,nil)*200
 end
 
 --Effect 1: Target 1 "Destruction Sword" monster in GY; add to hand or Special Summon in Defense Position
