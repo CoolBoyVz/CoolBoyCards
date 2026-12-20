@@ -54,13 +54,13 @@ end
 s.listed_series={BUSTER_BLADER_SET,DESTRUCTION_SWORD_SET}
 s.listed_names={CARD_BUSTER_BLADER}
 
---ATK boost: 500 for each Dragon monster and/or "Destruction Sword" card on the field or in the GYs
+--ATK boost: 100 for each Dragon monster and/or "Destruction Sword" card on the field or in the GYs
 function s.atkfilter(c)
 	return (c:IsFaceup() or c:IsLocation(LOCATION_GRAVE))
 		and ((c:IsType(TYPE_MONSTER) and c:IsRace(RACE_DRAGON)) or c:IsSetCard(DESTRUCTION_SWORD_SET))
 end
 function s.atkval(e,c)
-	return Duel.GetMatchingGroupCount(s.atkfilter,e:GetHandlerPlayer(),LOCATION_ONFIELD|LOCATION_GRAVE,LOCATION_ONFIELD|LOCATION_GRAVE,nil)*200
+	return Duel.GetMatchingGroupCount(s.atkfilter,e:GetHandlerPlayer(),LOCATION_ONFIELD|LOCATION_GRAVE,LOCATION_ONFIELD|LOCATION_GRAVE,nil)*100
 end
 
 --Effect 1: Target 1 "Destruction Sword" monster in GY; add to hand or Special Summon in Defense Position

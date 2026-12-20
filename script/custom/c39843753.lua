@@ -19,7 +19,7 @@ function s.drgfilter(c)
 	return (c:IsFaceup() or c:IsLocation(LOCATION_GRAVE)) and c:IsRace(RACE_DRAGON)
 end
 function s.atkval(e,c)
-	return Duel.GetMatchingGroupCount(s.drgfilter,e:GetHandlerPlayer(),LOCATION_MZONE|LOCATION_GRAVE,LOCATION_MZONE|LOCATION_GRAVE,nil)*1000
+	return Duel.GetMatchingGroupCount(s.drgfilter,e:GetHandlerPlayer(),LOCATION_MZONE|LOCATION_GRAVE,LOCATION_MZONE|LOCATION_GRAVE,nil)*500
 end
 
 function s.initial_effect(c)
