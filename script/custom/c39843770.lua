@@ -3,7 +3,7 @@ local s,id=GetID()
 local AROMA_SET=SET_AROMA or 0xc9
 local CARD_AROMA_GARDEN=61587183
 local CARD_HUMID_WINDS=92266279
-local CARD_DRIED_WINDS=15177750
+local CARD_DRIED_WINDS=28265983
 local CARD_BLESSED_WINDS=52248570
 local CARD_SCENTED_WINDS=39843775
 
@@ -68,21 +68,6 @@ function s.actfilter(c,tp)
 end
 function s.acttg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.actfilter,tp,LOCATION_DECK,0,1,nil,tp) end
-	--Temporary debug readout (remove once confirmed working)
-	Debug.Message("[Aromage Rose] v4 running | SZONE free="..Duel.GetLocationCount(tp,LOCATION_SZONE))
-	local found=false
-	local dg=Duel.GetFieldGroup(tp,LOCATION_DECK,0)
-	for dc in aux.Next(dg) do
-		local oc,cc=dc:GetOriginalCode(),dc:GetCode()
-		if oc==CARD_SCENTED_WINDS or cc==CARD_SCENTED_WINDS
-			or oc==CARD_AROMA_GARDEN or cc==CARD_AROMA_GARDEN then
-			found=true
-			Debug.Message("  orig="..oc.." code="..cc.." type="..dc:GetType().." forb="..tostring(dc:IsForbidden()).." pass="..tostring(s.actfilter(dc,tp)))
-		end
-	end
-	if not found then
-		Debug.Message("  39843775 and 61587183 NOT found in Deck ("..#dg.." cards)")
-	end
 end
 function s.actop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
