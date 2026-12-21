@@ -1,8 +1,8 @@
 --Aromaseraphy Fresh Heracleum
 local s,id=GetID()
 local AROMA_SET=SET_AROMA or 0xc9
-local CARD_AROMA_GARDEN=61587183
-local CARD_AROMA_GARDENING=85457355
+local CARD_AROMA_GARDEN=05050644
+local CARD_AROMA_GARDENING=29189613
 
 function s.initial_effect(c)
 	c:EnableReviveLimit()

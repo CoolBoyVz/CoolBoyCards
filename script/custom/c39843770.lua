@@ -5,6 +5,7 @@ local CARD_AROMA_GARDEN=61587183
 local CARD_HUMID_WINDS=92266279
 local CARD_DRIED_WINDS=15177750
 local CARD_BLESSED_WINDS=52248570
+local CARD_SCENTED_WINDS=39843775
 
 function s.initial_effect(c)
 	--Effect 1: If Normal Summoned: Activate 1 "Aroma Garden" or "Winds" Continuous Spell/Trap directly from Deck
