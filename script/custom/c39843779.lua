@@ -19,6 +19,15 @@ function s.initial_effect(c)
 	e0:SetTarget(function(e,tc) return s.is_wight_or_ss(tc) end)
 	e0:SetValue(s.synlv)
 	c:RegisterEffect(e0)
+	--Also allow "Wight" / "Skull Servant" monsters to be treated as Tuners for this card's Synchro Summon
+	local e0b=Effect.CreateEffect(c)
+	e0b:SetType(EFFECT_TYPE_FIELD)
+	e0b:SetCode(EFFECT_NONTUNER)
+	e0b:SetRange(LOCATION_EXTRA)
+	e0b:SetTargetRange(LOCATION_MZONE,0)
+	e0b:SetTarget(function(e,tc) return s.is_wight_or_ss(tc) end)
+	e0b:SetValue(function(e,sc) return sc==e:GetHandler() end)
+	c:RegisterEffect(e0b)
 	--Material check: count "Wight" or "Skull Servant" monsters used for Synchro Summon
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -61,7 +70,7 @@ end
 --Treat as Level 3 (or its original Level) for this card's Synchro Summon
 function s.synlv(e,c,sc)
 	if sc==e:GetHandler() then
-		return (c:GetLevel()<<16)+3
+		return (c:GetLevel()<<16)|3
 	end
 	return c:GetLevel()
 end
