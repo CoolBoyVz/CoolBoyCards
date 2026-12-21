@@ -69,7 +69,7 @@ s.listed_names={CARD_SKULL_SERVANT,CARD_KING_OF_SKULL_SERVANTS}
 
 --Alternative Xyz Summon using "King of the Skull Servants" while you have 4+ "Skull Servant" in GY
 function s.ovfilter(c,tp,xyzc)
-	return c:IsFaceup() and c:IsCode(CARD_KING_OF_SKULL_SERVANTS,xyzc,SUMMON_TYPE_XYZ,tp)
+	return c:IsFaceup() and c:IsSummonCode(xyzc,SUMMON_TYPE_XYZ,tp,CARD_KING_OF_SKULL_SERVANTS)
 		and Duel.GetMatchingGroupCount(Card.IsCode,tp,LOCATION_GRAVE,0,nil,CARD_SKULL_SERVANT)>=4
 end
 function s.xyzop(e,tp,chk)
