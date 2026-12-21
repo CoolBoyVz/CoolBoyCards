@@ -12,29 +12,33 @@ function s.initial_effect(c)
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e1:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_O)
+	e1:SetProperty(EFFECT_FLAG_DELAY)
 	e1:SetCode(EVENT_SUMMON_SUCCESS)
+	e1:SetCountLimit(1,id)
 	e1:SetTarget(s.acttg)
 	e1:SetOperation(s.actop)
 	c:RegisterEffect(e1)
-	--Effect 2: Once per turn, if you gain LP: Send 1 "Aroma" card from your Deck to the GY
+	--Effect 2: If you gain LP: Send 1 "Aroma" card from your Deck to the GY
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e2:SetCategory(CATEGORY_TOGRAVE)
 	e2:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_TRIGGER_F)
 	e2:SetCode(EVENT_RECOVER)
 	e2:SetRange(LOCATION_MZONE)
-	e2:SetCountLimit(1)
+	e2:SetCountLimit(1,{id,1})
 	e2:SetCondition(s.tgcon)
 	e2:SetTarget(s.tgtg)
 	e2:SetOperation(s.tgop)
 	c:RegisterEffect(e2)
-	--Effect 3: When a monster(s) is Summoned while your LP < opponent's: Gain LP equal to 1 of those monsters' ATK (face-up on field or in GY)
+	--Effect 3: When a monster(s) is Summoned while your LP < opponent's: Gain LP equal to 1 of those monsters' ATK (must be face-up on field or in GY to activate and resolve)
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,2)) --str3 in .cdb
 	e3:SetCategory(CATEGORY_RECOVER)
 	e3:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_TRIGGER_F)
+	e3:SetProperty(EFFECT_FLAG_DAMAGE_STEP)
 	e3:SetCode(EVENT_SUMMON_SUCCESS)
 	e3:SetRange(LOCATION_MZONE|LOCATION_GRAVE)
+	e3:SetCountLimit(1,{id,2})
 	e3:SetCondition(s.reccon)
 	e3:SetTarget(s.rectg)
 	e3:SetOperation(s.recop)
@@ -93,7 +97,7 @@ function s.actop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
---Effect 2: Once per turn, if you gain LP -> send 1 "Aroma" card from Deck to GY
+--Effect 2: If you gain LP -> send 1 "Aroma" card from Deck to GY
 function s.tgcon(e,tp,eg,ep,ev,re,r,rp)
 	return ep==tp and ev>0
 end
@@ -124,7 +128,7 @@ function s.rectg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.recop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) or not (c:IsLocation(LOCATION_MZONE) and c:IsFaceup() or c:IsLocation(LOCATION_GRAVE)) then
+	if not c:IsRelateToEffect(e) or not ((c:IsLocation(LOCATION_MZONE) and c:IsFaceup()) or c:IsLocation(LOCATION_GRAVE)) then
 		return
 	end
 	local g=eg:Filter(Card.IsFaceup,nil):Filter(Card.IsRelateToEffect,nil,e)
