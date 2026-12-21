@@ -10,9 +10,26 @@ function s.initial_effect(c)
 	else
 		aux.AddSynchroProcedure(c,nil,aux.NonTuner(nil),1)
 	end
+	--Restrict Synchro Summoning "Necromancer of the Skull Servants" to once per turn
+	local e_lim=Effect.CreateEffect(c)
+	e_lim:SetType(EFFECT_TYPE_FIELD)
+	e_lim:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+	e_lim:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
+	e_lim:SetRange(LOCATION_EXTRA)
+	e_lim:SetTargetRange(1,0)
+	e_lim:SetTarget(s.splimit)
+	c:RegisterEffect(e_lim)
+	--Track when "Necromancer of the Skull Servants" is Synchro Summoned this turn
+	aux.GlobalCheck(s,function()
+		local ge1=Effect.CreateEffect(c)
+		ge1:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
+		ge1:SetCode(EVENT_SPSUMMON_SUCCESS)
+		ge1:SetOperation(s.checkop)
+		Duel.RegisterEffect(ge1,0)
+	end)
 	--Alternative Synchro Summon: 1 "Wight" or "Skull Servant" monster (treated as a Level 3 Tuner) + 1 Level 1 non-Tuner monster
 	local e0=Effect.CreateEffect(c)
-	e0:SetDescription(aux.Stringid(id,0))
+	e0:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e0:SetType(EFFECT_TYPE_FIELD)
 	e0:SetCode(EFFECT_SPSUMMON_PROC)
 	e0:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_IGNORE_IMMUNE)
@@ -38,7 +55,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 	--When your opponent activates a Spell/Trap Card: negate the activation and destroy it (up to # of "Wight"/"Skull Servant" materials used per turn)
 	local e3=Effect.CreateEffect(c)
-	e3:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
+	e3:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e3:SetCategory(CATEGORY_NEGATE|CATEGORY_DESTROY)
 	e3:SetType(EFFECT_TYPE_QUICK_O)
 	e3:SetProperty(EFFECT_FLAG_DAMAGE_STEP|EFFECT_FLAG_DAMAGE_CAL)
@@ -50,6 +67,19 @@ function s.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 s.listed_names={CARD_SKULL_SERVANT}
+
+--Once-per-turn Synchro Summon tracking
+function s.checkop(e,tp,eg,ep,ev,re,r,rp)
+	for tc in aux.Next(eg) do
+		if tc:IsCode(id) and tc:IsSummonType(SUMMON_TYPE_SYNCHRO) then
+			Duel.RegisterFlagEffect(tc:GetSummonPlayer(),id,RESET_PHASE|PHASE_END,0,1)
+		end
+	end
+end
+function s.splimit(e,c,sump,sumtype,sumpos,targetp,se)
+	return c:IsCode(id) and (sumtype&SUMMON_TYPE_SYNCHRO)==SUMMON_TYPE_SYNCHRO
+		and Duel.GetFlagEffect(sump,id)>0
+end
 
 --Check if a monster is "Skull Servant" or a "Wight" monster
 function s.is_wight_or_ss(c)
@@ -74,6 +104,7 @@ end
 function s.altcon(e,c)
 	if c==nil then return true end
 	local tp=c:GetControler()
+	if Duel.GetFlagEffect(tp,id)>0 then return false end
 	local g=Duel.GetMatchingGroup(function(tc) return s.alt_tuner_filter(tc,c) or s.alt_nontuner_filter(tc,c) end,tp,LOCATION_MZONE,0,nil)
 	return aux.SelectUnselectGroup(g,e,tp,2,2,s.alt_rescon,0)
 end
