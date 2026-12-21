@@ -16,12 +16,12 @@ function s.initial_effect(c)
 	else
 		aux.AddSynchroProcedure(c,aux.FilterBoolFunctionEx(Card.IsRace,RACE_FAIRY),aux.NonTuner(nil),1)
 	end
-	--Pendulum Effect 1: While this card is in the Pendulum Zone, Fairy monsters cannot be destroyed by battle
+	--Pendulum Effect 1: While this card is in the Pendulum Zone, Fairy monsters you control cannot be destroyed by battle
 	local pe1=Effect.CreateEffect(c)
 	pe1:SetType(EFFECT_TYPE_FIELD)
 	pe1:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
 	pe1:SetRange(LOCATION_PZONE)
-	pe1:SetTargetRange(LOCATION_MZONE,LOCATION_MZONE)
+	pe1:SetTargetRange(LOCATION_MZONE,0)
 	pe1:SetTarget(aux.TargetBoolFunction(Card.IsRace,RACE_FAIRY))
 	pe1:SetValue(1)
 	c:RegisterEffect(pe1)
