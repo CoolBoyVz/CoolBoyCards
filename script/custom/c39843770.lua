@@ -1,9 +1,9 @@
 --Aromage Rose
 local s,id=GetID()
 local AROMA_SET=SET_AROMA or 0xc9
-local CARD_AROMA_GARDEN=05050644
+local CARD_AROMA_GARDEN=61587183
 local CARD_HUMID_WINDS=92266279
-local CARD_DRIED_WINDS=28265983
+local CARD_DRIED_WINDS=15177750
 local CARD_BLESSED_WINDS=52248570
 local CARD_SCENTED_WINDS=39843775
 
@@ -47,21 +47,42 @@ function s.initial_effect(c)
 	c:RegisterEffect(e3c)
 end
 s.listed_series={AROMA_SET}
-s.listed_names={CARD_AROMA_GARDEN,CARD_HUMID_WINDS,CARD_DRIED_WINDS,CARD_BLESSED_WINDS}
+s.listed_names={CARD_AROMA_GARDEN,CARD_HUMID_WINDS,CARD_DRIED_WINDS,CARD_BLESSED_WINDS,CARD_SCENTED_WINDS}
 
---Effect 1: Activate "Aroma Garden" (Field Spell) or "Winds" Continuous Trap from Deck
+--Effect 1: Activate "Aroma Garden" (Field Spell) or "Winds" Continuous Spell/Trap from Deck
 function s.actfilter(c,tp)
-	if c:IsCode(CARD_AROMA_GARDEN) then
-		return c:GetActivateEffect():IsActivatable(tp,true,true)
+	if not c or c:IsForbidden() then return false end
+	local code=c:GetCode()
+	local ocode=c:GetOriginalCode()
+	if code==CARD_AROMA_GARDEN or ocode==CARD_AROMA_GARDEN then
+		return true
 	end
-	if c:IsCode(CARD_HUMID_WINDS,CARD_DRIED_WINDS,CARD_BLESSED_WINDS)
-		and c:IsType(TYPE_CONTINUOUS) and Duel.GetLocationCount(tp,LOCATION_SZONE)>0 then
-		return not c:IsForbidden()
+	local is_wind=(code==CARD_SCENTED_WINDS or ocode==CARD_SCENTED_WINDS)
+		or (code==CARD_HUMID_WINDS or ocode==CARD_HUMID_WINDS)
+		or (code==CARD_DRIED_WINDS or ocode==CARD_DRIED_WINDS)
+		or (code==CARD_BLESSED_WINDS or ocode==CARD_BLESSED_WINDS)
+	if is_wind then
+		return Duel.GetLocationCount(tp,LOCATION_SZONE)>0
 	end
 	return false
 end
 function s.acttg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.actfilter,tp,LOCATION_DECK,0,1,nil,tp) end
+	--Temporary debug readout (remove once confirmed working)
+	Debug.Message("[Aromage Rose] v4 running | SZONE free="..Duel.GetLocationCount(tp,LOCATION_SZONE))
+	local found=false
+	local dg=Duel.GetFieldGroup(tp,LOCATION_DECK,0)
+	for dc in aux.Next(dg) do
+		local oc,cc=dc:GetOriginalCode(),dc:GetCode()
+		if oc==CARD_SCENTED_WINDS or cc==CARD_SCENTED_WINDS
+			or oc==CARD_AROMA_GARDEN or cc==CARD_AROMA_GARDEN then
+			found=true
+			Debug.Message("  orig="..oc.." code="..cc.." type="..dc:GetType().." forb="..tostring(dc:IsForbidden()).." pass="..tostring(s.actfilter(dc,tp)))
+		end
+	end
+	if not found then
+		Debug.Message("  39843775 and 61587183 NOT found in Deck ("..#dg.." cards)")
+	end
 end
 function s.actop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
@@ -75,11 +96,13 @@ function s.actop(e,tp,eg,ep,ev,re,r,rp)
 		end
 		Duel.MoveToField(tc,tp,tp,LOCATION_FZONE,POS_FACEUP,true)
 		local te=tc:GetActivateEffect()
-		te:UseCountLimit(tp,1,true)
-		local tep=tc:GetControler()
-		local cost=te:GetCost()
-		if cost then cost(te,tep,eg,ep,ev,re,r,rp,1) end
-		Duel.RaiseEvent(tc,4179255,te,0,tp,tp,Duel.GetCurrentChain())
+		if te then
+			te:UseCountLimit(tp,1,true)
+			local tep=tc:GetControler()
+			local cost=te:GetCost()
+			if cost then cost(te,tep,eg,ep,ev,re,r,rp,1) end
+			Duel.RaiseEvent(tc,4179255,te,0,tp,tp,Duel.GetCurrentChain())
+		end
 	else
 		Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
 	end
