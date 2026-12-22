@@ -4,9 +4,17 @@ local CARD_SANCTUARY_IN_THE_SKY=56433456
 
 function s.initial_effect(c)
 	--Activate
+	local e0=Effect.CreateEffect(c)
+	e0:SetType(EFFECT_TYPE_ACTIVATE)
+	e0:SetCode(EVENT_FREE_CHAIN)
+	c:RegisterEffect(e0)
+	--This card's name is always treated as "The Sanctuary in the Sky"
 	local e1=Effect.CreateEffect(c)
-	e1:SetType(EFFECT_TYPE_ACTIVATE)
-	e1:SetCode(EVENT_FREE_CHAIN)
+	e1:SetType(EFFECT_TYPE_SINGLE)
+	e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE+EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
+	e1:SetCode(EFFECT_CHANGE_CODE)
+	e1:SetRange(LOCATION_ALL)
+	e1:SetValue(CARD_SANCTUARY_IN_THE_SKY)
 	c:RegisterEffect(e1)
 	--All battle damage from a battle involving a Fairy monster is halved
 	local e2=Effect.CreateEffect(c)
