@@ -1,7 +1,7 @@
 --Celestial Castiel
 local s,id=GetID()
 local CARD_SANCTUARY_IN_THE_SKY=56433456
-local CARD_GUIDING_ARIADNE=18302224
+local CARD_GUIDING_ARIADNE=98301564
 
 function s.initial_effect(c)
 	--Pendulum Attribute
