@@ -12,7 +12,7 @@ function s.initial_effect(c)
 	e1:SetValue(CARD_SKULL_SERVANT)
 	c:RegisterEffect(e1)
 	--During the Main Phase (Quick Effect): send 1 "Skull Servant" or 1 monster that mentions it from hand or Deck to GY;
-	--Special Summon 1 Zombie monster with a different original name from your Deck or GY
+	--Special Summon 1 Zombie monster with a different original name that mentions "Skull Servant" from your Deck or GY
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
@@ -41,9 +41,10 @@ function s.cfilter(c,e,tp)
 		and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_DECK|LOCATION_GRAVE,0,1,nil,e,tp,c:GetOriginalCodeRule())
 end
 
---Special Summon filter: Zombie monster with a different original name
+--Special Summon filter: Zombie monster with a different original name that mentions "Skull Servant"
 function s.spfilter(c,e,tp,code)
 	return c:IsRace(RACE_ZOMBIE) and not c:IsOriginalCodeRule(code)
+		and c.ListsCode and c:ListsCode(CARD_SKULL_SERVANT)
 		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 

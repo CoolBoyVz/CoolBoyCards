@@ -5,7 +5,7 @@ local BATTLEWASP_SET=SET_BATTLEWASP or 0x12f
 function s.initial_effect(c)
 	--If Summoned: Special Summon 1 Level 3 or 4 "Battlewasp" monster from Deck, Insect lock
 	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(id,0))
+	e1:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e1:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_O)
 	e1:SetProperty(EFFECT_FLAG_DELAY)
@@ -22,7 +22,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e3)
 	--Target 1 other "Battlewasp" monster you control; copy its name and effects
 	local e4=Effect.CreateEffect(c)
-	e4:SetDescription(aux.Stringid(id,1))
+	e4:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e4:SetType(EFFECT_TYPE_IGNITION)
 	e4:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e4:SetRange(LOCATION_MZONE)
@@ -54,7 +54,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	--Cannot Summon monsters for the rest of the turn, except Insect monsters
 	local c=e:GetHandler()
 	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(id,2))
+	e1:SetDescription(aux.Stringid(id,2)) --str3 in .cdb
 	e1:SetType(EFFECT_TYPE_FIELD)
 	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET|EFFECT_FLAG_CLIENT_HINT)
 	e1:SetCode(EFFECT_CANNOT_SUMMON)
@@ -96,6 +96,9 @@ function s.copyop(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetValue(code)
 		e1:SetReset(RESET_EVENT|RESETS_STANDARD)
 		c:RegisterEffect(e1)
-		c:CopyEffect(code,RESET_EVENT|RESETS_STANDARD,1)
+		--Only copy effects if the target is an Effect Monster (prevents copying nothing on Normal monsters)
+		if tc:IsType(TYPE_EFFECT) then
+			c:CopyEffect(code,RESET_EVENT|RESETS_STANDARD,1)
+		end
 	end
 end

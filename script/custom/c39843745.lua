@@ -1,11 +1,11 @@
 --Beetrooper Cicada Skydiver
 local s,id=GetID()
-local BEETROOPER_SET=SET_BEETROOPER or 0x172
+local BEETROOPER_SET=SET_BEETROOPER or 0x170
 
 function s.initial_effect(c)
 	--If Normal or Special Summoned: add 1 "Beetrooper" monster from Deck to hand
 	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(id,0))
+	e1:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e1:SetCategory(CATEGORY_TOHAND|CATEGORY_SEARCH)
 	e1:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_O)
 	e1:SetProperty(EFFECT_FLAG_DELAY)
@@ -19,7 +19,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 	--If banished from your GY: shuffle 2 banished Insect monsters (incl. a "Beetrooper", other than itself) into Deck, draw 1, Insect ED lock
 	local e3=Effect.CreateEffect(c)
-	e3:SetDescription(aux.Stringid(id,1))
+	e3:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e3:SetCategory(CATEGORY_TODECK|CATEGORY_DRAW)
 	e3:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_O)
 	e3:SetProperty(EFFECT_FLAG_CARD_TARGET|EFFECT_FLAG_DELAY)
@@ -84,7 +84,7 @@ function s.drop(e,tp,eg,ep,ev,re,r,rp)
 	end
 	--Cannot Special Summon from the Extra Deck this turn, except Insect monsters
 	local e1=Effect.CreateEffect(e:GetHandler())
-	e1:SetDescription(aux.Stringid(id,2))
+	e1:SetDescription(aux.Stringid(id,2)) --str3 in .cdb
 	e1:SetType(EFFECT_TYPE_FIELD)
 	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET|EFFECT_FLAG_CLIENT_HINT)
 	e1:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
