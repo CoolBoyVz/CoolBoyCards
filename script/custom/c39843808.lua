@@ -72,7 +72,7 @@ function s.desop(e,tp,eg,ep,ev,re,r,rp)
 	if not (tc and tc:IsRelateToEffect(e)) then return end
 	local is_qualifying=tc:IsCode(CARD_SKULL_SERVANT)
 		or (tc:IsRace(RACE_ZOMBIE) and tc:IsLevelBelow(3) and tc:GetLevel()>0)
-		or (tc:IsType(TYPE_MONSTER) and tc:ListsCode and tc:ListsCode(CARD_SKULL_SERVANT))
+		or (tc:IsType(TYPE_MONSTER) and tc.ListsCode and tc:ListsCode(CARD_SKULL_SERVANT))
 	if Duel.Destroy(tc,REASON_EFFECT)>0 and is_qualifying then
 		local ng=Duel.GetMatchingGroup(s.negfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,nil)
 		if #ng>0 then
