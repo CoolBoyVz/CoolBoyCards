@@ -40,11 +40,8 @@ s.listed_names={CARD_SKULL_SERVANT}
 
 --Effect 2: Reveal 3 "Wight" or "Skull Servant" cards in your hand
 function s.revfilter(c)
-	if c:IsPublic() then return false end
-	if c:IsCode(CARD_SKULL_SERVANT) or (c.ListsCode and c:ListsCode(CARD_SKULL_SERVANT)) then
-		return true
-	end
-	return c:IsRace(RACE_ZOMBIE) and c:IsLevelBelow(3) and c:GetLevel()>0
+	return not c:IsPublic()
+		and (c:IsCode(CARD_SKULL_SERVANT) or (c.ListsCode and c:ListsCode(CARD_SKULL_SERVANT)))
 end
 function s.spcon(e,c)
 	if c==nil then return true end
