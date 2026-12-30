@@ -66,12 +66,6 @@ function s.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 		Duel.SetPossibleOperationInfo(0,CATEGORY_DISABLE,nil,1,PLAYER_ALL,LOCATION_ONFIELD)
 	end
 end
-function s.is_wight_or_low_zombie(c)
-	local name=c:GetOriginalCodeRule()
-	return c:IsCode(CARD_SKULL_SERVANT)
-		or (c:IsPreviousLocation(LOCATION_MZONE) and (c:GetPreviousRaceOnField()&RACE_ZOMBIE)~=0 and c:GetPreviousLevelOnField()>0 and c:GetPreviousLevelOnField()<=3)
-		or (c:GetTextAttack() and (c:IsSetCard(0x9a)==false)) and false --placeholder removed below
-end
 function s.desop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
