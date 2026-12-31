@@ -49,16 +49,6 @@ function s.initial_effect(c)
 	e4:SetTarget(s.rmtg)
 	e4:SetOperation(s.rmop)
 	c:RegisterEffect(e4)
-	--Effect 5: While "The Sanctuary in the Sky" is on the field, you don't need to banish cards to activate "Hyperion" monster effects
-	local e5=Effect.CreateEffect(c)
-	e5:SetType(EFFECT_TYPE_FIELD)
-	e5:SetCode(EFFECT_REMOVE_COST_CHANGE)
-	e5:SetRange(LOCATION_MZONE)
-	e5:SetTargetRange(LOCATION_MZONE|LOCATION_HAND|LOCATION_GRAVE,0)
-	e5:SetCondition(s.sanccon)
-	e5:SetTarget(s.costtg)
-	e5:SetValue(1)
-	c:RegisterEffect(e5)
 end
 s.listed_series={SET_THE_AGENT,SET_HYPERION}
 s.listed_names={CARD_SANCTUARY_IN_THE_SKY}
@@ -113,12 +103,4 @@ function s.rmop(e,tp,eg,ep,ev,re,r,rp)
 	if bc and bc:IsRelateToBattle() then
 		Duel.Remove(bc,POS_FACEUP,REASON_EFFECT)
 	end
-end
-
---Effect 5: "The Sanctuary in the Sky" is face-up on the field
-function s.sanccon(e)
-	return Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsCode,CARD_SANCTUARY_IN_THE_SKY),e:GetHandlerPlayer(),LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil)
-end
-function s.costtg(e,c)
-	return c:IsSetCard(SET_HYPERION)
 end
