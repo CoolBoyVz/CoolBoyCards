@@ -13,7 +13,8 @@ function s.initial_effect(c)
 	e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
 	e1:SetCondition(s.spcon)
 	c:RegisterEffect(e1)
-	--Effect 2: If Normal or Special Summoned: Shuffle 1 Counter Trap from your hand or GY into the Deck; add 1 Level 4 or lower LIGHT Fairy monster from Deck to hand
+	--Effect 2: If Normal or Special Summoned: Shuffle 1 card that mentions "The Sanctuary in the Sky" or 1 Counter Trap from your hand or GY into the Deck;
+	--add 1 Level 4 or lower LIGHT Fairy monster from Deck to hand
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e2:SetCategory(CATEGORY_TOHAND|CATEGORY_SEARCH)
@@ -28,7 +29,8 @@ function s.initial_effect(c)
 	local e2b=e2:Clone()
 	e2b:SetCode(EVENT_SPSUMMON_SUCCESS)
 	c:RegisterEffect(e2b)
-	--Effect 3: If you negate the activation of a Spell/Trap Card, or monster effect: Special Summon 1 LIGHT Fairy monster from your hand, GY, or banishment
+	--Effect 3: If you negate the activation of a Spell/Trap Card, or monster effect:
+	--Special Summon 1 LIGHT Fairy monster from your hand, GY, or banishment
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e3:SetCategory(CATEGORY_SPECIAL_SUMMON)
@@ -54,9 +56,11 @@ function s.spcon(e,c)
 			or Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsCode,CARD_SANCTUARY_IN_THE_SKY),tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil))
 end
 
---Effect 2: Shuffle 1 Counter Trap from hand or GY into Deck as cost
+--Effect 2: Shuffle 1 card that mentions "The Sanctuary in the Sky" or 1 Counter Trap from hand or GY into Deck as cost
 function s.cfilter(c)
-	return c:IsType(TYPE_TRAP) and c:IsType(TYPE_COUNTER) and c:IsAbleToDeckAsCost()
+	return c:IsAbleToDeckAsCost()
+		and ((c:IsType(TYPE_TRAP) and c:IsType(TYPE_COUNTER))
+			or (c.ListsCode and c:ListsCode(CARD_SANCTUARY_IN_THE_SKY)))
 end
 function s.thcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_HAND|LOCATION_GRAVE,0,1,nil) end

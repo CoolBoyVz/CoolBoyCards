@@ -22,7 +22,7 @@ function s.initial_effect(c)
 	e2:SetTarget(s.rmtg)
 	e2:SetOperation(s.rmop)
 	c:RegisterEffect(e2)
-	--Effect 2: During your Main Phase: Immediately after this effect resolves, Normal Summon 1 Level 5 or higher Fairy monster
+	--Effect 2: During your Main Phase: Immediately after this effect resolves, Normal Summon 1 Fairy monster
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e3:SetCategory(CATEGORY_SUMMON)
@@ -68,9 +68,9 @@ function s.rmop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
---Effect 2: Immediately Normal Summon 1 Level 5 or higher Fairy monster
+--Effect 2: Immediately Normal Summon 1 Fairy monster
 function s.nsfilter(c)
-	return c:IsRace(RACE_FAIRY) and c:IsLevelAbove(5) and c:IsSummonable(true,nil)
+	return c:IsRace(RACE_FAIRY) and c:IsSummonable(true,nil)
 end
 function s.nstg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.nsfilter,tp,LOCATION_HAND|LOCATION_MZONE,0,1,nil) end

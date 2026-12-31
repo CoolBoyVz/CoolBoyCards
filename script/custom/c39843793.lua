@@ -42,17 +42,18 @@ function s.initial_effect(c)
 	local e3b=e3:Clone()
 	e3b:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
 	c:RegisterEffect(e3b)
-	--Effect 3: Once per turn: Reveal 1 LIGHT monster in your hand or target 1 in your GY;
-	--Special Summon it in face-up or face-down Defense Position
+	--Effect 3: Once per turn: Banish 1 LIGHT Fairy from your GY, then target 1 card on the field;
+	--Destroy that target, then if that card was a Trap card, you can draw 1 card.
 	local e4=Effect.CreateEffect(c)
 	e4:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
-	e4:SetCategory(CATEGORY_SPECIAL_SUMMON)
+	e4:SetCategory(CATEGORY_DESTROY|CATEGORY_DRAW)
 	e4:SetType(EFFECT_TYPE_IGNITION)
 	e4:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e4:SetRange(LOCATION_MZONE)
 	e4:SetCountLimit(1)
-	e4:SetTarget(s.sptg)
-	e4:SetOperation(s.spop)
+	e4:SetCost(s.descost)
+	e4:SetTarget(s.destg)
+	e4:SetOperation(s.desop)
 	c:RegisterEffect(e4)
 end
 s.listed_series={PARSHATH_SET}
@@ -93,53 +94,35 @@ function s.indcon(e)
 	return Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsCode,CARD_SANCTUARY_IN_THE_SKY),e:GetHandlerPlayer(),LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil)
 end
 
---Effect 3: Reveal 1 LIGHT monster in hand OR target 1 LIGHT monster in GY; Special Summon in face-up or face-down Defense Position
-function s.spfilter(c,e,tp)
-	return c:IsAttribute(ATTRIBUTE_LIGHT) and c:IsType(TYPE_MONSTER)
-		and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_DEFENSE)
+--Effect 3: Banish 1 LIGHT Fairy from GY as cost, target 1 card on the field, destroy it, then optionally draw 1 if it was a Trap
+function s.cfilter(c)
+	return c:IsAttribute(ATTRIBUTE_LIGHT) and c:IsRace(RACE_FAIRY) and c:IsType(TYPE_MONSTER) and c:IsAbleToRemoveAsCost()
 end
-function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_GRAVE) and s.spfilter(chkc,e,tp) end
-	local b1=Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_HAND,0,1,nil,e,tp)
-	local b2=Duel.IsExistingTarget(s.spfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp)
-	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and (b1 or b2) end
-	local op=0
-	if b1 and b2 then
-		op=Duel.SelectOption(tp,HINTMSG_CONFIRM,HINTMSG_SPSUMMON)
-	elseif b1 then
-		op=0
-	else
-		op=1
-	end
-	if op==0 then
-		e:SetProperty(0)
-		e:SetLabel(0)
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONFIRM)
-		local g=Duel.SelectMatchingCard(tp,s.spfilter,tp,LOCATION_HAND,0,1,1,nil,e,tp)
-		Duel.ConfirmCards(1-tp,g)
-		Duel.ShuffleHand(tp)
-		e:SetLabelObject(g:GetFirst())
-		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,tp,LOCATION_HAND)
-	else
-		e:SetProperty(EFFECT_FLAG_CARD_TARGET)
-		e:SetLabel(1)
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local g=Duel.SelectTarget(tp,s.spfilter,tp,LOCATION_GRAVE,0,1,1,nil,e,tp)
-		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,tp,LOCATION_GRAVE)
+function s.descost(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_GRAVE,0,1,nil) end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
+	local g=Duel.SelectMatchingCard(tp,s.cfilter,tp,LOCATION_GRAVE,0,1,1,nil)
+	Duel.Remove(g,POS_FACEUP,REASON_COST)
+end
+function s.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+	if chkc then return chkc:IsOnField() end
+	if chk==0 then return Duel.IsExistingTarget(aux.TRUE,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil) end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
+	local g=Duel.SelectTarget(tp,aux.TRUE,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,nil)
+	Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,1,0,0)
+	if Duel.SetPossibleOperationInfo then
+		Duel.SetPossibleOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)
 	end
 end
-function s.spop(e,tp,eg,ep,ev,re,r,rp)
-	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
-	local tc=nil
-	if e:GetLabel()==0 then
-		tc=e:GetLabelObject()
-		if tc and tc:IsLocation(LOCATION_HAND) then
-			Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_DEFENSE)
-		end
-	else
-		tc=Duel.GetFirstTarget()
-		if tc and tc:IsRelateToEffect(e) then
-			Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_DEFENSE)
+function s.desop(e,tp,eg,ep,ev,re,r,rp)
+	local tc=Duel.GetFirstTarget()
+	if tc and tc:IsRelateToEffect(e) then
+		local is_trap=tc:IsType(TYPE_TRAP)
+		if Duel.Destroy(tc,REASON_EFFECT)>0 and is_trap
+			and Duel.IsPlayerCanDraw(tp,1)
+			and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then --str2 in .cdb
+			Duel.BreakEffect()
+			Duel.Draw(tp,1,REASON_EFFECT)
 		end
 	end
 end

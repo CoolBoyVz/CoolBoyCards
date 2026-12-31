@@ -19,7 +19,8 @@ function s.initial_effect(c)
 	pe1:SetCondition(s.namecon)
 	pe1:SetValue(CARD_SANCTUARY_IN_THE_SKY)
 	c:RegisterEffect(pe1)
-	--Pendulum Effect 2: During your Main Phase: Target 1 other card you control; destroy it, and if you do, add 1 "The Sanctuary in the Sky" from your Deck to your hand
+	--Pendulum Effect 2: During your Main Phase: Target 1 other card you control; destroy it,
+	--and if you do, add 1 Spell that mentions "The Sanctuary in the Sky" from your Deck to your hand
 	local pe2=Effect.CreateEffect(c)
 	pe2:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	pe2:SetCategory(CATEGORY_DESTROY|CATEGORY_TOHAND|CATEGORY_SEARCH)
@@ -30,7 +31,7 @@ function s.initial_effect(c)
 	pe2:SetTarget(s.destg)
 	pe2:SetOperation(s.desop)
 	c:RegisterEffect(pe2)
-	--Monster Effect: If Normal or Pendulum Summoned: Place this card in your Pendulum Zone;
+	--Monster Effect: If this card is Summoned: Place this card in your Pendulum Zone;
 	--then add 1 "Guiding Ariadne" from your Deck to your hand, then discard 1 card,
 	--but you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except LIGHT Fairy monsters.
 	local e1=Effect.CreateEffect(c)
@@ -45,8 +46,10 @@ function s.initial_effect(c)
 	c:RegisterEffect(e1)
 	local e1b=e1:Clone()
 	e1b:SetCode(EVENT_SPSUMMON_SUCCESS)
-	e1b:SetCondition(s.pendcon)
 	c:RegisterEffect(e1b)
+	local e1c=e1:Clone()
+	e1c:SetCode(EVENT_FLIP_SUMMON_SUCCESS)
+	c:RegisterEffect(e1c)
 end
 s.listed_names={CARD_SANCTUARY_IN_THE_SKY,CARD_GUIDING_ARIADNE}
 
@@ -59,9 +62,9 @@ function s.namecon(e)
 	return oc and oc:IsFaceup() and oc:IsAttribute(ATTRIBUTE_LIGHT) and oc:IsRace(RACE_FAIRY)
 end
 
---Pendulum Effect 2: Target 1 other card you control; destroy it, and if you do, add 1 "The Sanctuary in the Sky" from Deck to hand
+--Pendulum Effect 2: Target 1 other card you control; destroy it, and if you do, add 1 Spell that mentions "The Sanctuary in the Sky" from Deck to hand
 function s.thfilter(c)
-	return c:IsCode(CARD_SANCTUARY_IN_THE_SKY) and c:IsAbleToHand()
+	return c:IsType(TYPE_SPELL) and c.ListsCode and c:ListsCode(CARD_SANCTUARY_IN_THE_SKY) and c:IsAbleToHand()
 end
 function s.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local c=e:GetHandler()
@@ -85,10 +88,7 @@ function s.desop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
---Monster Effect: Only trigger on Pendulum Summon for e1b
-function s.pendcon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():IsSummonType(SUMMON_TYPE_PENDULUM)
-end
+--Monster Effect: If Summoned -> Place in Pendulum Zone, add "Guiding Ariadne", discard 1, lock ED to LIGHT Fairy
 function s.arfilter(c)
 	return c:IsCode(CARD_GUIDING_ARIADNE) and c:IsAbleToHand()
 end

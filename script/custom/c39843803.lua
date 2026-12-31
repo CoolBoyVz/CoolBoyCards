@@ -1,7 +1,7 @@
 --Transcendent Judgment
 local s,id=GetID()
 local PARSHATH_SET=SET_PARSHATH or 0x10a
-local CARD_SACRED_ARCH_AIRKNIGHT_PARSHATH=16261341
+local CARD_SANCTUARY_IN_THE_SKY=56433456
 
 function s.initial_effect(c)
 	--Activate
@@ -54,7 +54,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e6)
 end
 s.listed_series={PARSHATH_SET}
-s.listed_names={CARD_SACRED_ARCH_AIRKNIGHT_PARSHATH,id}
+s.listed_names={CARD_SANCTUARY_IN_THE_SKY,id}
 
 --Effect 1: Control a face-up Fairy monster with 2800 ATK or 2800 DEF
 function s.fairy2800filter(c)
@@ -82,26 +82,3 @@ end
 function s.cfilter(c,tp)
 	return c:IsPreviousControler(tp) and c:IsPreviousLocation(LOCATION_MZONE)
 		and c:IsPreviousPosition(POS_FACEUP) and (c:GetPreviousRaceOnField()&RACE_FAIRY)~=0
-end
-function s.thcon(e,tp,eg,ep,ev,re,r,rp)
-	return eg:IsExists(s.cfilter,1,nil,tp)
-end
-
---Shared search: "Sacred Arch-Airknight Parshath" or 1 card mentioning it (except "Transcendent Judgment")
-function s.thfilter(c)
-	if not c:IsAbleToHand() or c:IsCode(id) then return false end
-	return c:IsCode(CARD_SACRED_ARCH_AIRKNIGHT_PARSHATH)
-		or (c.ListsCode and c:ListsCode(CARD_SACRED_ARCH_AIRKNIGHT_PARSHATH))
-end
-function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil) end
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
-end
-function s.thop(e,tp,eg,ep,ev,re,r,rp)
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-	local g=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_DECK,0,1,1,nil)
-	if #g>0 then
-		Duel.SendtoHand(g,nil,REASON_EFFECT)
-		Duel.ConfirmCards(1-tp,g)
-	end
-end

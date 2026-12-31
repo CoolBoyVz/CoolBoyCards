@@ -26,19 +26,22 @@ function s.initial_effect(c)
 	e2:SetTarget(s.sptg)
 	e2:SetOperation(s.spop)
 	c:RegisterEffect(e2)
-	--Effect 3: During the End Phase, if a Counter Trap's effect was activated this turn:
+	--Effect 3: At the end of either Main Phase, if a Counter Trap's effect was activated this turn:
 	--You can add 1 "Parshath" card from your Deck to your hand
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e3:SetCategory(CATEGORY_TOHAND|CATEGORY_SEARCH)
 	e3:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_TRIGGER_O)
-	e3:SetCode(EVENT_PHASE|PHASE_END)
+	e3:SetCode(EVENT_PHASE|PHASE_MAIN1)
 	e3:SetRange(LOCATION_MZONE)
 	e3:SetCountLimit(1,{id,1})
 	e3:SetCondition(s.thcon)
 	e3:SetTarget(s.thtg)
 	e3:SetOperation(s.thop)
 	c:RegisterEffect(e3)
+	local e3b=e3:Clone()
+	e3b:SetCode(EVENT_PHASE|PHASE_MAIN2)
+	c:RegisterEffect(e3b)
 	--Global check: track if a Counter Trap effect was activated this turn
 	aux.GlobalCheck(s,function()
 		local ge1=Effect.CreateEffect(c)
@@ -85,7 +88,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
---Effect 3: End Phase search if a Counter Trap's effect was activated this turn
+--Effect 3: End of Main Phase 1 or 2 search if a Counter Trap's effect was activated this turn
 function s.thcon(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.GetFlagEffect(0,id)>0
 end

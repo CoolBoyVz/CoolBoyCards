@@ -3,7 +3,7 @@ local s,id=GetID()
 local CARD_SANCTUARY_IN_THE_SKY=56433456
 
 function s.initial_effect(c)
-	--Activate: Target 1 face-up Level/Rank 3 monster on the field;
+	--Activate: Target 1 face-up Level/Rank 3 or lower monster on the field;
 	--add 1 Fairy monster from your Deck to your hand that is 1 or 2 Levels higher than that target's Level/Rank,
 	--and if you do, you lose LP equal to that target's ATK (or gain LP equal to that monster's ATK if you controlled "The Sanctuary in the Sky" at activation).
 	local e1=Effect.CreateEffect(c)
@@ -19,13 +19,13 @@ function s.initial_effect(c)
 end
 s.listed_names={CARD_SANCTUARY_IN_THE_SKY}
 
---Target filter: face-up Level 3 or Rank 3 monster on the field, with a searchable Fairy 1 or 2 Levels higher (Level 4 or 5)
+--Target filter: face-up Level 3 or lower, or Rank 3 or lower, monster on the field, with a searchable Fairy 1 or 2 Levels higher
 function s.tgfilter(c,tp)
 	if not c:IsFaceup() then return false end
 	local lv=0
-	if c:IsLevel(3) then
+	if c:HasLevel() and c:IsLevelBelow(3) then
 		lv=c:GetLevel()
-	elseif c:IsRank(3) then
+	elseif c:IsType(TYPE_XYZ) and c:IsRankBelow(3) then
 		lv=c:GetRank()
 	else
 		return false
