@@ -26,7 +26,7 @@ function s.initial_effect(c)
 	e2:SetTarget(s.lptg)
 	e2:SetOperation(s.lpop)
 	c:RegisterEffect(e2)
-	--Effect 3: If this card is Tributed or banished to activate a Fairy monster's effect:
+	--Effect 3: If this card is Tributed or banished to activate a Fairy monster's effect (except its own):
 	--You can add from your Deck or GY to your hand, 1 "The Agent" monster or,
 	--if "The Sanctuary in the Sky" is on the field, you can Special Summon that monster instead.
 	local e3=Effect.CreateEffect(c)
@@ -81,12 +81,13 @@ function s.lpop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Recover(p,d,REASON_EFFECT)
 end
 
---Effect 3: Tributed or banished to activate a Fairy monster's effect
+--Effect 3: Tributed or banished to activate a Fairy monster's effect (except its own)
 function s.thcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	return c:IsReason(REASON_COST)
 		and re and re:IsActiveType(TYPE_MONSTER) and re:IsActivated()
 		and re:GetHandler():IsRace(RACE_FAIRY)
+		and re:GetHandler()~=c
 end
 function s.sancfilter(c)
 	return c:IsFaceup() and c:IsCode(CARD_SANCTUARY_IN_THE_SKY)
