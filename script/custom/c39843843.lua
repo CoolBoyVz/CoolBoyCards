@@ -2,7 +2,7 @@
 local s,id=GetID()
 local SET_ORCUST=0x11b
 local SET_WORLD_LEGACY=0xfe
-local TOKEN_WORLD_LEGACY=46647146 --Official World Legacy Token (46647145+1)
+local TOKEN_WORLD_LEGACY=46647145 --Official World Legacy Token
 
 function s.initial_effect(c)
 	--Special Summon 1 "World Legacy Token" (Machine/DARK/Level 1/ATK 0/DEF 0),
