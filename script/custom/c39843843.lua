@@ -5,6 +5,7 @@ local SET_WORLD_LEGACY=0xfe
 local TOKEN_WORLD_LEGACY=46647145 --Official World Legacy Token
 
 function s.initial_effect(c)
+	--You cannot activate this card if you activated a non-DARK monster effect.
 	--Special Summon 1 "World Legacy Token" (Machine/DARK/Level 1/ATK 0/DEF 0),
 	--and if you do, destroy 1 "Orcust" or "World Legacy" monster in your hand, field, or Extra Deck,
 	--then, if you destroyed a card from your hand and it was sent to the GY by this effect,
@@ -15,11 +16,24 @@ function s.initial_effect(c)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetCode(EVENT_FREE_CHAIN)
 	e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
+	e1:SetCost(s.cost)
 	e1:SetTarget(s.target)
 	e1:SetOperation(s.activate)
 	c:RegisterEffect(e1)
+	--Track non-DARK monster effect activations this turn
+	Duel.AddCustomActivityCounter(id,ACTIVITY_CHAIN,s.chainfilter)
 end
 s.listed_series={SET_ORCUST,SET_WORLD_LEGACY}
+
+--Return false if the activated effect is from a non-DARK monster
+function s.chainfilter(re,tp,cid)
+	return not (re:IsActiveType(TYPE_MONSTER) and not re:GetHandler():IsAttribute(ATTRIBUTE_DARK))
+end
+
+--Cannot activate if you activated a non-DARK monster effect this turn
+function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.GetCustomActivityCount(id,tp,ACTIVITY_CHAIN)==0 end
+end
 
 --Filter: "Orcust" or "World Legacy" monster in hand, field, or Extra Deck
 function s.desfilter(c)
