@@ -1,6 +1,7 @@
 --Supreme Six Samurai - Toshiie
 local s,id=GetID()
 local SET_SUPREME_SIX_SAMURAI=0xfab
+local SET_SIX_SAMURAI=0x3d
 
 function s.initial_effect(c)
 	c:EnableReviveLimit()
@@ -61,16 +62,15 @@ function s.atkval(e,c)
 end
 
 --Effect 2: Tribute 1 linked "Six Samurai" -> Special Summon another "Six Samurai" from GY to a linked zone
-function s.cfilter(c,lg)
-	return c:IsFaceup() and c:IsSetCard(SET_SIX_SAMURAI) and lg:IsContains(c) and c:IsReleasable()
-end
 function s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
-	local lg=e:GetHandler():GetLinkedGroup()
-	if chk==0 then return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_MZONE,0,1,nil,lg) end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
-	local g=Duel.SelectMatchingCard(tp,s.cfilter,tp,LOCATION_MZONE,0,1,1,nil,lg)
-	e:SetLabelObject(g:GetFirst())
-	Duel.Release(g,REASON_COST)
+	e:SetLabel(100)
+	if chk==0 then return true end
+end
+function s.cfilter(c,e,tp,lc,zone)
+	return c:IsFaceup() and c:IsSetCard(SET_SIX_SAMURAI) and lc:GetLinkedGroup():IsContains(c)
+		and c:IsReleasable()
+		and Duel.GetMZoneCount(tp,c,tp,LOCATION_REASON_TOFIELD,zone)>0
+		and Duel.IsExistingTarget(s.spfilter,tp,LOCATION_GRAVE,0,1,c,e,tp,zone,c)
 end
 function s.spfilter(c,e,tp,zone,ex)
 	return c:IsSetCard(SET_SIX_SAMURAI) and c:IsType(TYPE_MONSTER) and c~=ex
@@ -79,12 +79,20 @@ end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local c=e:GetHandler()
 	local zone=c:GetLinkedZone(tp)&0x1f
-	local ex=e:GetLabelObject()
-	if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_GRAVE) and s.spfilter(chkc,e,tp,zone,ex) end
-	if chk==0 then return zone~=0
-		and Duel.IsExistingTarget(s.spfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp,zone,ex) end
+	if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_GRAVE) and s.spfilter(chkc,e,tp,zone,e:GetLabelObject()) end
+	if chk==0 then
+		if e:GetLabel()~=100 then return false end
+		e:SetLabel(0)
+		return zone~=0 and Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_MZONE,0,1,nil,e,tp,c,zone)
+	end
+	e:SetLabel(0)
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
+	local rg=Duel.SelectMatchingCard(tp,s.cfilter,tp,LOCATION_MZONE,0,1,1,nil,e,tp,c,zone)
+	local rc=rg:GetFirst()
+	e:SetLabelObject(rc)
+	Duel.Release(rg,REASON_COST)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local g=Duel.SelectTarget(tp,s.spfilter,tp,LOCATION_GRAVE,0,1,1,nil,e,tp,zone,ex)
+	local g=Duel.SelectTarget(tp,s.spfilter,tp,LOCATION_GRAVE,0,1,1,nil,e,tp,zone,rc)
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,0,0)
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)

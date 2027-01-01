@@ -1,6 +1,7 @@
 --Supreme Six Samurai - Kizan
 local s,id=GetID()
 local SET_SUPREME_SIX_SAMURAI=0xfab
+local SET_SIX_SAMURAI=0x3d
 
 function s.initial_effect(c)
 	c:EnableReviveLimit()

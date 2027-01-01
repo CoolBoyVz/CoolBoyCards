@@ -1,6 +1,7 @@
 --Shien's Sentinel
 local s,id=GetID()
 local SET_SHIEN=0x20
+local SET_SIX_SAMURAI=0x3d
 local SET_SECRET_SIX_SAMURAI=0x103d
 local COUNTER_BUSHIDO=0x3
 
