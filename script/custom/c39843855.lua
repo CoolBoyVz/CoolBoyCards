@@ -43,7 +43,7 @@ function s.xyzcheck(g,tp,xyz)
 	return g:GetClassCount(Card.GetCode)==#g
 end
 function s.ovfilter(c,tp,lc)
-	return c:IsFaceup() and c:IsCode(CARD_SHADOW_SHIEN,lc,SUMMON_TYPE_XYZ,tp)
+	return c:IsFaceup() and c:IsSummonCode(lc,SUMMON_TYPE_XYZ,tp,CARD_SHADOW_SHIEN)
 end
 
 --Effect 1: Opponent activates Spell/Trap -> detach 1, negate activation, add it to your hand
