@@ -5,8 +5,8 @@ local SET_KNIGHTMARE=0x112
 
 function s.initial_effect(c)
 	c:EnableReviveLimit()
-	--Synchro Summon: 1 Tuner + 1+ non-Tuner monsters
-	Synchro.AddProcedure(c,nil,1,1,Synchro.NonTuner(nil),1,99)
+	--Synchro Summon: 1 Tuner + 1+ non-Tuner "Orcust" monsters
+	Synchro.AddProcedure(c,nil,1,1,Synchro.NonTuner(Card.IsSetCard,SET_ORCUST),1,99)
 	--Effect 1: If this card is Synchro Summoned:
 	--You can add 1 "Orcust" or "Knightmare" card from your Deck to your hand.
 	local e1=Effect.CreateEffect(c)
