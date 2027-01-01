@@ -1,4 +1,4 @@
---Shadow Six Samurai - Mitsuhide.
+--Shadow Six Samurai - Mitsuhide
 local s,id=GetID()
 local SET_SIX_SAMURAI=0x3d
 local CARD_SHADOW_SHIEN=01828513 --Shadow of the Six Samurai - Shien
@@ -65,6 +65,7 @@ end
 function s.negop(e,tp,eg,ep,ev,re,r,rp)
 	local rc=re:GetHandler()
 	if Duel.NegateActivation(ev) and rc:IsRelateToEffect(re) then
+		rc:CancelToGrave()
 		Duel.SendtoHand(rc,tp,REASON_EFFECT)
 	end
 end
