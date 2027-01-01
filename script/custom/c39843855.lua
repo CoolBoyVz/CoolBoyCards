@@ -1,4 +1,4 @@
---Shadow Six Samurai - Mitsuhide
+--Shadow Six Samurai - Mitsuhide.
 local s,id=GetID()
 local SET_SIX_SAMURAI=0x3d
 local CARD_SHADOW_SHIEN=01828513 --Shadow of the Six Samurai - Shien
