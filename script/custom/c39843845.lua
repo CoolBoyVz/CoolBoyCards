@@ -5,6 +5,7 @@ local SET_SIX_SAMURAI=0x3d
 local SET_SECRET_SIX_SAMURAI=0x103d
 
 function s.initial_effect(c)
+	--Always treated as a "Six Samurai" card (also set 0x3d in DataEditorX)
 	--You can only Special Summon "Hidenobi, Shien's Successor" once per turn.
 	c:SetSPSummonOnce(id)
 	--Effect 1: If a "Six Samurai" monster(s) is moved from your GY or Extra Deck to a different place:

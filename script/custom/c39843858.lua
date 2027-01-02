@@ -1,11 +1,11 @@
 --Six Strike - Burning One Wield
 local s,id=GetID()
 local SET_SIX_SAMURAI=0x3d
-local CARD_DUAL_WIELD=75525309 --Six Style - Dual Wield
+local CARD_DUAL_WIELD=45005708 --Six Style - Dual Wield
 
 function s.initial_effect(c)
 	--Effect 1: Target 1 Attack Position "Six Samurai" monster you control and 1 face-up monster your opponent controls;
-	--your monster gains 2200 ATK, and if it does, your opponent's monster loses 2200 ATK.
+	--your monster gains 2200 ATK till the End of the turn, and if it does, your opponent's monster loses 2200 ATK.
 	--Then, if the only monster you currently control is a "Six Samurai" monster,
 	--you can Special Summon 1 "Six Samurai" monster with 2200 or less ATK from your hand or Deck.
 	local e1=Effect.CreateEffect(c)
@@ -64,7 +64,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_UPDATE_ATTACK)
 		e1:SetValue(2200)
-		e1:SetReset(RESET_EVENT|RESETS_STANDARD)
+		e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
 		tc1:RegisterEffect(e1)
 		if tc2 and tc2:IsRelateToEffect(e) and tc2:IsFaceup() then
 			local e2=Effect.CreateEffect(c)
