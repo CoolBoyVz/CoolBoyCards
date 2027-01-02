@@ -75,14 +75,17 @@ s.listed_names={CARD_SANCTUARY}
 
 --Pendulum Fusion material helpers
 function s.pmatfilter(c)
-	return c:IsLocation(LOCATION_HAND|LOCATION_MZONE) or (c:IsLocation(LOCATION_PZONE) and c:IsOriginalCode(id))
+	return c:IsLocation(LOCATION_HAND|LOCATION_MZONE|LOCATION_PZONE)
 end
 function s.fextra(e,tp,mg)
+	local c=e:GetHandler()
+	local eg=Group.FromCards(c)
 	if Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsCode,CARD_SANCTUARY),tp,LOCATION_ONFIELD,0,1,nil)
 		and not Duel.IsPlayerAffectedByEffect(tp,CARD_SPIRIT_ELIMINATION) then
-		return Duel.GetMatchingGroup(Fusion.IsMonsterFilter(Card.IsAbleToRemove),tp,LOCATION_GRAVE,0,nil)
+		local g=Duel.GetMatchingGroup(Fusion.IsMonsterFilter(Card.IsAbleToRemove),tp,LOCATION_GRAVE,0,nil)
+		eg:Merge(g)
 	end
-	return nil
+	return eg
 end
 function s.extraop(e,tc,tp,sg)
 	local rg=sg:Filter(Card.IsLocation,nil,LOCATION_GRAVE)
