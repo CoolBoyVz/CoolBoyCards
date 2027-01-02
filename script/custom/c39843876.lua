@@ -16,6 +16,7 @@ function s.initial_effect(c)
 	e2:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e2:SetType(EFFECT_TYPE_SINGLE)
 	e2:SetCode(EFFECT_TRAP_ACT_IN_HAND)
+	e2:SetRange(LOCATION_HAND)
 	e2:SetCondition(s.handcon)
 	c:RegisterEffect(e2)
 end
