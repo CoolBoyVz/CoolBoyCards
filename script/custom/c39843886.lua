@@ -4,7 +4,7 @@ local SET_TRAPTRIX=0x108a
 local SET_HOLE=0x4c
 
 function s.initial_effect(c)
-	--Add 1 "Traptrix" or "Hole" Normal Trap Card from your Deck to your hand.
+	--Add 1 "Traptrix" monster or "Hole" Normal Trap Card from your Deck to your hand.
 	local e1=Effect.CreateEffect(c)
 	e1:SetCategory(CATEGORY_TOHAND|CATEGORY_SEARCH)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
@@ -30,7 +30,9 @@ end
 s.listed_series={SET_TRAPTRIX,SET_HOLE}
 
 function s.thfilter(c)
-	return (c:IsSetCard(SET_TRAPTRIX) or c:IsSetCard(SET_HOLE)) and c:IsNormalTrap() and c:IsAbleToHand()
+	return ((c:IsSetCard(SET_TRAPTRIX) and c:IsType(TYPE_MONSTER))
+		or (c:IsSetCard(SET_HOLE) and c:IsNormalTrap()))
+		and c:IsAbleToHand()
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil) end
