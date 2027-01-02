@@ -4,10 +4,32 @@ local SET_PARSHATH=0x10a
 local CARD_SANCTUARY=56433456 --The Sanctuary in the Sky
 
 function s.initial_effect(c)
-	--Effect 1: If a Fairy monster you control battles (Quick Effect):
+	--Enable Pendulum Summon
+	Pendulum.AddProcedure(c)
+	--Pendulum Effect: During your Main Phase:
+	--You can Fusion Summon 1 "Parshath" Fusion Monster using this card and monsters from your hand or field as material,
+	--and if you control "The Sanctuary in the Sky", you can also banish monsters from your GY as material.
+	local fparams={
+		fusfilter=aux.FilterBoolFunction(Card.IsSetCard,SET_PARSHATH),
+		gc=Fusion.ForcedHandler,
+		matfilter=s.pmatfilter,
+		extrafil=s.fextra,
+		extraop=s.extraop,
+		extratg=s.extratg
+	}
+	local pe1=Effect.CreateEffect(c)
+	pe1:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
+	pe1:SetCategory(CATEGORY_SPECIAL_SUMMON|CATEGORY_FUSION_SUMMON)
+	pe1:SetType(EFFECT_TYPE_IGNITION)
+	pe1:SetRange(LOCATION_PZONE)
+	pe1:SetCountLimit(1,id)
+	pe1:SetTarget(Fusion.SummonEffTG(fparams))
+	pe1:SetOperation(Fusion.SummonEffOP(fparams))
+	c:RegisterEffect(pe1)
+	--Monster Effect 1: If a Fairy monster you control battles (Quick Effect):
 	--You can discard this card from your hand; you gain LP equal to the ATK of that Fairy monster.
 	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
+	e1:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
 	e1:SetCategory(CATEGORY_RECOVER)
 	e1:SetType(EFFECT_TYPE_QUICK_O)
 	e1:SetCode(EVENT_PRE_DAMAGE_CALCULATE)
@@ -17,31 +39,31 @@ function s.initial_effect(c)
 	e1:SetTarget(s.lptg)
 	e1:SetOperation(s.lpop)
 	c:RegisterEffect(e1)
-	--Effect 2: If this card is Normal or Special Summoned:
+	--Monster Effect 2: If this card is Normal or Special Summoned:
 	--You can add 1 "Parshath" card from your Deck to your hand.
 	local e2=Effect.CreateEffect(c)
-	e2:SetDescription(aux.Stringid(id,1)) --str2 in .cdb
+	e2:SetDescription(aux.Stringid(id,2)) --str3 in .cdb
 	e2:SetCategory(CATEGORY_TOHAND|CATEGORY_SEARCH)
 	e2:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_O)
 	e2:SetProperty(EFFECT_FLAG_DELAY)
 	e2:SetCode(EVENT_SUMMON_SUCCESS)
-	e2:SetCountLimit(1,id)
+	e2:SetCountLimit(1,{id,1})
 	e2:SetTarget(s.thtg)
 	e2:SetOperation(s.thop)
 	c:RegisterEffect(e2)
 	local e2b=e2:Clone()
 	e2b:SetCode(EVENT_SPSUMMON_SUCCESS)
 	c:RegisterEffect(e2b)
-	--Effect 3: If your "Parshath" monster inflicts battle damage to your opponent while "The Sanctuary in the Sky" is on the field:
-	--You can banish this card from your GY; draw 1 card.
+	--Monster Effect 3: If your "Parshath" monster inflicts battle damage to your opponent while "The Sanctuary in the Sky" is on the field:
+	--You can banish this card from your face-up Extra Deck; draw 1 card.
 	local e3=Effect.CreateEffect(c)
-	e3:SetDescription(aux.Stringid(id,2)) --str3 in .cdb
+	e3:SetDescription(aux.Stringid(id,3)) --str4 in .cdb
 	e3:SetCategory(CATEGORY_DRAW)
 	e3:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_TRIGGER_O)
 	e3:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
 	e3:SetCode(EVENT_BATTLE_DAMAGE)
-	e3:SetRange(LOCATION_GRAVE)
-	e3:SetCountLimit(1,{id,1})
+	e3:SetRange(LOCATION_EXTRA)
+	e3:SetCountLimit(1,{id,2})
 	e3:SetCondition(s.drcon)
 	e3:SetCost(aux.bfgcost)
 	e3:SetTarget(s.drtg)
@@ -51,7 +73,30 @@ end
 s.listed_series={SET_PARSHATH}
 s.listed_names={CARD_SANCTUARY}
 
---Effect 1: Fairy monster you control battles -> discard to gain LP equal to its ATK
+--Pendulum Fusion material helpers
+function s.pmatfilter(c)
+	return c:IsLocation(LOCATION_HAND|LOCATION_MZONE) or (c:IsLocation(LOCATION_PZONE) and c:IsOriginalCode(id))
+end
+function s.fextra(e,tp,mg)
+	if Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsCode,CARD_SANCTUARY),tp,LOCATION_ONFIELD,0,1,nil)
+		and not Duel.IsPlayerAffectedByEffect(tp,CARD_SPIRIT_ELIMINATION) then
+		return Duel.GetMatchingGroup(Fusion.IsMonsterFilter(Card.IsAbleToRemove),tp,LOCATION_GRAVE,0,nil)
+	end
+	return nil
+end
+function s.extraop(e,tc,tp,sg)
+	local rg=sg:Filter(Card.IsLocation,nil,LOCATION_GRAVE)
+	if #rg>0 then
+		Duel.Remove(rg,POS_FACEUP,REASON_EFFECT|REASON_MATERIAL|REASON_FUSION)
+		sg:Sub(rg)
+	end
+end
+function s.extratg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	Duel.SetOperationInfo(0,CATEGORY_REMOVE,nil,0,tp,LOCATION_GRAVE)
+end
+
+--Monster Effect 1: Fairy monster you control battles -> discard to gain LP equal to its ATK
 function s.lpcon(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetAttacker()
 	local bc=Duel.GetAttackTarget()
@@ -81,7 +126,7 @@ function s.lpop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Recover(p,d,REASON_EFFECT)
 end
 
---Effect 2: Normal/Special Summoned -> add 1 "Parshath" card from Deck to hand
+--Monster Effect 2: Normal/Special Summoned -> add 1 "Parshath" card from Deck to hand
 function s.thfilter(c)
 	return c:IsSetCard(SET_PARSHATH) and c:IsAbleToHand()
 end
@@ -98,11 +143,12 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
---Effect 3: Your "Parshath" monster inflicts battle damage while "The Sanctuary in the Sky" is on the field
+--Monster Effect 3: Your "Parshath" monster inflicts battle damage while "The Sanctuary in the Sky" is on the field
 function s.drcon(e,tp,eg,ep,ev,re,r,rp)
 	if ep==tp then return false end
+	local c=e:GetHandler()
 	local rc=eg:GetFirst()
-	return rc and rc:IsControler(tp) and rc:IsSetCard(SET_PARSHATH)
+	return c:IsFaceup() and rc and rc:IsControler(tp) and rc:IsSetCard(SET_PARSHATH)
 		and Duel.IsEnvironment(CARD_SANCTUARY)
 end
 function s.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
