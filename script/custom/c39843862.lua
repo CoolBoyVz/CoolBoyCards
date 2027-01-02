@@ -17,12 +17,14 @@ function s.initial_effect(c)
 	c:RegisterEffect(e1)
 	--Effect 2: You can Tribute 1 "Six Samurai" monster this card points to, then target another "Six Samurai" monster
 	--in your GY; Special Summon it to your zone this card points to.
+	--You can only use this effect of "Supreme Six Samurai - Toshiie" once per turn.
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,0)) --str1 in .cdb
 	e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e2:SetRange(LOCATION_MZONE)
+	e2:SetCountLimit(1,id)
 	e2:SetCost(s.spcost)
 	e2:SetTarget(s.sptg)
 	e2:SetOperation(s.spop)
